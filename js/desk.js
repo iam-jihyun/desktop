@@ -192,7 +192,6 @@ const VIEWS = {
   about: {
     title: 'About Me', w: 900, h: 640,
     render(body) {
-      const ex = BIO.exhibitions.slice().reverse();
       body.innerHTML = `
       <div class="about">
         <div class="ab-hero">
@@ -220,8 +219,11 @@ const VIEWS = {
           <section class="card lime">
             <h4 class="script">my experience</h4>
             ${BIO.experience.map(e => `<button type="button" class="row" data-open="p:${e.link}"><b>${esc(e.title)}</b><span>${esc(e.date)}</span></button>`).join('')}
-            <h4 class="script" style="margin-top:22px">exhibitions</h4>
-            ${ex.map(e => `<div class="row"><b>${esc(e.title)}</b><span>${esc(e.date)} · ${esc(e.place)}</span>${e.works ? `<span class="chips">${e.works.filter(id => PROJECTS[id]).map(id => `<button type="button" data-open="p:${id}">${esc(PROJECTS[id].title)}</button>`).join('')}</span>` : ''}</div>`).join('')}
+            <h4 class="script" style="margin-top:22px">my awards</h4>
+            ${BIO.awards.map(a => {
+              const ok = a.link && PROJECTS[a.link];
+              return `<${ok ? `button type="button" data-open="p:${a.link}"` : 'div'} class="row award-row${a.prize === '최우수상' ? ' gold' : ''}"><em>${esc(a.prize)}</em><b>${esc(ok ? PROJECTS[a.link].title : a.title)}</b><span>${esc(a.title)} · ${esc(a.year)}</span></${ok ? 'button' : 'div'}>`;
+            }).join('')}
           </section>
         </div>
       </div>`;
@@ -321,7 +323,7 @@ function projectView(id) {
   const p = PROJECTS[id];
   if (!p) return null;
   return {
-    title: p.title, short: p.title, w: BRIEF_OK(id) ? 1160 : 900, h: BRIEF_OK(id) ? 780 : 680, kind: BRIEF_OK(id) ? 'case' : 'project',
+    title: p.title, short: p.title, w: BRIEF_OK(id) ? 1180 : 900, h: BRIEF_OK(id) ? 760 : 680, kind: BRIEF_OK(id) ? 'case' : 'project',
     icon: `<img src="${img(thumbOf(id))}" alt="">`,
     render(body) {
       const media = p.video
@@ -356,37 +358,65 @@ function projectView(id) {
         : `<nav class="pager">${prev ? `<button type="button" data-open="p:${prev}">‹ ${esc(PROJECTS[prev].title)}</button>` : '<span></span>'}${next ? `<button type="button" data-open="p:${next}">${esc(PROJECTS[next].title)} ›</button>` : '<span></span>'}</nav>`;
       const B = BRIEF_OK(id) && BRIEF[id];
       if (B) {
-        // 새 형식: 왼쪽 요약(고정) + 오른쪽 큰 그림과 한 줄 설명
+        // 슬라이드 형식: 한 장에 한 가지만 크게 (참고: 캔바식 포트폴리오 슬라이드)
         const [name, sub] = p.title.split(/\s+—\s+/);
-        const fig = g => {
-          const cap = `<figcaption><b>${esc(g.t)}</b>${g.d ? `<span>${esc(g.d)}</span>` : ''}</figcaption>`;
-          if (g.colors) return `<figure class="cs-fig"><div class="cs-colors">${g.colors.map(([n, c]) => `<span style="--c:${c}"><i></i><b>${esc(n)}</b><small>${c}</small></span>`).join('')}</div>${cap}</figure>`;
-          const list = g.imgs || [g.img];
-          return `<figure class="cs-fig${g.crop ? ' crop' : ''}"><div class="cs-imgs n${list.length}"${g.bg ? ` style="--bg:${g.bg}"` : ''}>${list.map(x => `<img src="${img(x)}" alt="${esc(g.t)}" loading="lazy">`).join('')}</div>${cap}</figure>`;
-        };
+        const THEMES = ['yellow', 'blue', 'lime', 'white'];
+        const pics = g => (g.imgs || [g.img]).map(x => `<img src="${img(x)}" alt="${esc(g.t)}" loading="lazy">`).join('');
         const meta = [['연도', yearOf(id)], ['형태', B.kind === 'Team' ? '팀 프로젝트' : '개인 프로젝트'], ['역할', B.role || role], ['도구', tools.join(', ')]].filter(r => r[1]);
-        body.innerHTML = `
-        <article class="case">
-          <aside class="cs-info">
-            <p class="cs-tag">${esc(CATEGORIES[p.cat].back)}${AWARD[id] ? `<em>${esc(AWARD[id])}</em>` : ''}</p>
-            <h3 class="cs-name">${esc(name)}</h3>
-            ${sub ? `<p class="cs-sub">${esc(sub)}</p>` : ''}
-            <p class="cs-line">${esc(B.line)}</p>
-            <p class="cs-intro">${esc(B.intro)}</p>
-            <dl class="cs-meta">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-            <h4 class="cs-h">내가 한 일</h4>
-            <ol class="cs-did">${B.did.map(d => `<li>${esc(d)}</li>`).join('')}</ol>
+        const cover = B.gallery[0];
+        const slides = [];
+        slides.push(`<section class="slide s-cover t-blue">
+            <div class="s-media"><div class="polaroid">${pics(cover)}</div></div>
+            <div class="s-text">
+              ${AWARD[id] ? `<span class="sticker">${esc(AWARD[id])}</span>` : ''}
+              <p class="s-tag">${esc(CATEGORIES[p.cat].back)} · ${esc(yearOf(id))}</p>
+              <h3 class="s-name">${esc(name)}</h3>
+              ${sub ? `<p class="s-en">${esc(B.en || sub)}</p>` : ''}
+              <p class="s-line">${esc(B.line)}</p>
+            </div>
+          </section>`);
+        slides.push(`<section class="slide s-did t-lime">
+            <div class="s-head"><p class="s-en">what i did</p><p class="s-intro">${esc(B.intro)}</p></div>
+            <ol class="did-cards">${B.did.map((d, i) => `<li><b>${String(i + 1).padStart(2, '0')}</b><span>${esc(d)}</span></li>`).join('')}</ol>
+            <dl class="s-meta">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+          </section>`);
+        B.gallery.slice(1).forEach((g, i) => {
+          const theme = THEMES[i % THEMES.length];
+          const media = g.colors
+            ? `<div class="swatches">${g.colors.map(([n, c]) => `<span style="--c:${c}"><i></i><b>${esc(n)}</b><small>${c}</small></span>`).join('')}</div>`
+            : `<div class="frame n${(g.imgs || [1]).length}${g.crop ? ' crop' : ''}"${g.bg ? ` style="--bg:${g.bg}"` : ''}>${pics(g)}</div>`;
+          slides.push(`<section class="slide s-pic t-${theme}">
+              <div class="s-media">${media}</div>
+              <div class="s-text">
+                ${g.en ? `<p class="s-en">${esc(g.en)}</p>` : ''}
+                <h4 class="s-title">${esc(g.t)}</h4>
+                ${g.d ? `<p class="s-desc">${esc(g.d)}</p>` : ''}
+              </div>
+            </section>`);
+        });
+        slides.push(`<section class="slide s-end t-blue">
+            <p class="s-en big">thank you!</p>
+            <p class="s-line">${esc(name)}${sub ? ` · ${esc(sub)}` : ''}</p>
             ${links ? `<div class="links">${links}</div>` : ''}
-            ${pager}
-          </aside>
-          <div class="cs-gallery">
-            ${B.gallery.map(fig).join('')}
-            <details class="cs-more">
-              <summary>자세한 설명 보기</summary>
-              <div class="proj">${p.headline ? `<h3 class="headline">${esc(p.headline)}</h3>` : ''}${blocks}</div>
-            </details>
+            <div class="s-endbtns">
+              <button type="button" class="dk-more">자세한 설명 보기</button>
+              ${prev ? `<button type="button" data-open="p:${prev}">‹ 이전 작품</button>` : ''}
+              ${next ? `<button type="button" data-open="p:${next}">다음 작품 ›</button>` : ''}
+            </div>
+          </section>`);
+        body.innerHTML = `
+        <div class="deck">
+          <div class="dk-stage"><div class="dk-track">${slides.join('')}</div>
+            <button type="button" class="dk-arrow prev" aria-label="이전 장">‹</button>
+            <button type="button" class="dk-arrow next" aria-label="다음 장">›</button>
           </div>
-        </article>`;
+          <nav class="dk-bar">${slides.map((_, i) => `<button type="button" data-go="${i}" aria-label="${i + 1}번째 장">${i + 1}</button>`).join('')}<span class="dk-count"></span></nav>
+          <div class="dk-detail" hidden>
+            <button type="button" class="dk-close" aria-label="닫기">×</button>
+            <div class="proj">${p.headline ? `<h3 class="headline">${esc(p.headline)}</h3>` : ''}${blocks}</div>
+          </div>
+        </div>`;
+        bindDeck(body);
         $$('.hero-wrap', body).forEach(bindSlider);
         return;
       }
@@ -403,6 +433,39 @@ function projectView(id) {
     },
   };
 }
+
+// 슬라이드 넘기기: 화살표 버튼 · 아래 번호 · 키보드 ← → · 손가락으로 밀기
+function bindDeck(body) {
+  const deck = $('.deck', body), track = $('.dk-track', deck), slides = $$('.slide', track);
+  const dots = $$('[data-go]', deck), count = $('.dk-count', deck), detail = $('.dk-detail', deck);
+  let cur = 0;
+  const go = i => {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    track.style.transform = `translateX(${-cur * 100}%)`;
+    dots.forEach((d, j) => d.classList.toggle('on', j === cur));
+    count.textContent = `${cur + 1} / ${slides.length}`;
+    $('.dk-arrow.prev', deck).disabled = cur === 0;
+    $('.dk-arrow.next', deck).disabled = cur === slides.length - 1;
+  };
+  deck._go = d => go(cur + d);
+  $('.dk-arrow.prev', deck).addEventListener('click', () => go(cur - 1));
+  $('.dk-arrow.next', deck).addEventListener('click', () => go(cur + 1));
+  dots.forEach(d => d.addEventListener('click', () => go(+d.dataset.go)));
+  $('.dk-more', deck).addEventListener('click', () => { detail.hidden = false; detail.scrollTop = 0; });
+  $('.dk-close', deck).addEventListener('click', () => { detail.hidden = true; });
+  let x0 = null;
+  track.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  track.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); x0 = null; });
+  go(0);
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  if (e.target.closest && e.target.closest('input, textarea')) return;
+  const deck = document.querySelector('.win.top .deck');
+  if (!deck || !$('.dk-detail', deck).hidden) return;
+  e.preventDefault();
+  deck._go(e.key === 'ArrowRight' ? 1 : -1);
+});
 
 // 아카이브 사진 보기 창
 function viewerView(it) {
