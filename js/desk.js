@@ -134,10 +134,8 @@ function openWin(key, opts = {}) {
   restore(key);
   setStart(false);
 }
-function dimDesk() { $('#desk').classList.toggle('has-win', Object.values(WIN).some(o => !o.el.hidden)); }
 function focusWin(key) {
   const w = WIN[key]; if (!w) return;
-  dimDesk();
   Object.values(WIN).forEach(o => { o.el.classList.remove('top'); o.btn.classList.remove('on'); });
   w.el.style.zIndex = ++zTop;
   w.el.classList.add('top'); w.btn.classList.add('on');
@@ -155,7 +153,6 @@ function closeWin(key) {
   focusTopmost();
 }
 function focusTopmost() {
-  dimDesk();
   const open = Object.entries(WIN).filter(([, o]) => !o.el.hidden).sort((a, b) => b[1].el.style.zIndex - a[1].el.style.zIndex);
   if (open.length) focusWin(open[0][0]);
   else history.replaceState(null, '', location.pathname + location.search);
@@ -193,7 +190,7 @@ const cardHTML = id => {
 
 const VIEWS = {
   about: {
-    title: 'About Me', w: 1060, h: 760,
+    title: 'About Me', w: 900, h: 640,
     render(body) {
       const ex = BIO.exhibitions.slice().reverse();
       body.innerHTML = `
@@ -201,8 +198,8 @@ const VIEWS = {
         <div class="ab-hero">
           <div class="ab-photo"><img src="${img(BIO.poster)}" alt="흐르는 경계, DAH 포스터"></div>
           <div class="ab-hi">
-            <p class="kicker">hi, i'm</p>
-            <h3 class="ab-name">이지현 <span>LEE JIHYUN</span></h3>
+            <h3 class="script">hi, i'm jihyun!</h3>
+            <p class="script sm">what i do</p>
             <p class="ab-roles">DESIGNER · PLANNER · CREATOR</p>
             <p class="ab-copy"><b>What if, I make it.</b><br>상상을 결과물로 완성하는 디자이너 이지현입니다.</p>
             <div class="ab-stats">
@@ -214,16 +211,16 @@ const VIEWS = {
         </div>
         <div class="ab-grid">
           <section class="card sky">
-            <h4><span class="script">my</span> Skills</h4>
+            <h4 class="script">my skills</h4>
             <ul class="bars">${TOOL_COUNT.map(([t, n]) => `<li><span>${esc(t)}</span><i style="--v:${n / TOOL_COUNT[0][1]}"></i><b>${n}</b></li>`).join('')}</ul>
             <p class="note">작품 설명에 적힌 도구를 센 숫자예요</p>
             <h5>Certification</h5>
             <ul class="dots">${BIO.certifications.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
           </section>
           <section class="card lime">
-            <h4><span class="script">my</span> Experience</h4>
+            <h4 class="script">my experience</h4>
             ${BIO.experience.map(e => `<button type="button" class="row" data-open="p:${e.link}"><b>${esc(e.title)}</b><span>${esc(e.date)}</span></button>`).join('')}
-            <h4 style="margin-top:26px">Exhibitions</h4>
+            <h4 class="script" style="margin-top:22px">exhibitions</h4>
             ${ex.map(e => `<div class="row"><b>${esc(e.title)}</b><span>${esc(e.date)} · ${esc(e.place)}</span>${e.works ? `<span class="chips">${e.works.filter(id => PROJECTS[id]).map(id => `<button type="button" data-open="p:${id}">${esc(PROJECTS[id].title)}</button>`).join('')}</span>` : ''}</div>`).join('')}
           </section>
         </div>
@@ -232,7 +229,7 @@ const VIEWS = {
   },
 
   projects: {
-    title: 'Projects', w: 1140, h: 760,
+    title: 'Projects', w: 980, h: 660,
     render(body) {
       const tabs = [['all', 'All'], ...['awards', 'design', 'interactive', 'experience'].map(c => [c, CATEGORIES[c].back])];
       body.innerHTML = `
@@ -259,12 +256,12 @@ const VIEWS = {
   },
 
   awards: {
-    title: 'Awards', w: 940, h: 760,
+    title: 'Awards', w: 860, h: 620,
     render(body) {
       body.innerHTML = `
       <div class="awards">
-        <h3><span class="script">my</span> Awards</h3>
-        <p class="sub">수상 9개 · 누르면 작품이 열려요</p>
+        <h3 class="script">my awards</h3>
+        <p class="sub">what i already did — 누르면 작품이 열려요</p>
         <div class="aw-list">${BIO.awards.map(a => `
           <button type="button" class="aw ${a.prize === '최우수상' ? 'gold' : ''}" ${a.link && PROJECTS[a.link] ? `data-open="p:${a.link}"` : ''}>
             ${a.link && PROJECTS[a.link] ? `<img src="${img(thumbOf(a.link))}" alt="" loading="lazy">` : '<span class="ph"></span>'}
@@ -276,13 +273,13 @@ const VIEWS = {
   },
 
   archive: {
-    title: 'Archive', w: 1000, h: 760,
+    title: 'Archive', w: 900, h: 620,
     render(body) {
       const items = CATEGORIES.archive.items;
       body.innerHTML = `
       <div class="archive">
-        <h3><span class="script">little</span> Archive</h3>
-        <p class="sub">작은 작업 모음 · 누르면 크게 넘겨 볼 수 있어요</p>
+        <h3 class="script">little things</h3>
+        <p class="sub">작은 작업 모음 — 누르면 크게 넘겨 볼 수 있어요</p>
         <div class="ar-grid">${items.map((it, i) => `
           <button type="button" class="ar" data-ar="${i}">
             <span class="f-thumb"><img src="${img(it.thumb || it.images[0])}" alt="" loading="lazy">${it.images.length > 1 ? `<em>${it.images.length}장</em>` : ''}</span>
@@ -323,7 +320,7 @@ function projectView(id) {
   const p = PROJECTS[id];
   if (!p) return null;
   return {
-    title: p.title, short: p.title, w: 1000, h: 800, kind: 'project',
+    title: p.title, short: p.title, w: 900, h: 680, kind: 'project',
     icon: `<img src="${img(thumbOf(id))}" alt="">`,
     render(body) {
       const media = p.video

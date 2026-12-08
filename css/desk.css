@@ -254,72 +254,6 @@ button.row:hover b { color: var(--blue); }
 .m-note { width: 100%; font-size: 13px; color: #555; min-height: 1em; }
 .m-note a { text-decoration: underline; }
 
-
-/* ---------- 읽기 쉽게 (2026-12-08) ---------- */
-/* 바탕화면: 이름은 또렷한 고딕, 폴더 이름은 어두운 알약 위에 */
-.desk-title .t1 { font-family: var(--sans); font-weight: 800; font-size: clamp(20px, 2.3vw, 34px); letter-spacing: .22em; color: #fff; -webkit-text-stroke: 0; margin: 0 0 .5em; padding-left: 0; text-align: center; text-shadow: 0 2px 10px rgba(20,40,110,.45); }
-.desk-top span { padding: 5px 14px; border-radius: 30px; background: rgba(20,40,90,.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: clamp(13px, 1.2vw, 17px); font-weight: 700; }
-.dfolder .lb { font-size: 15px; font-weight: 700; padding: 3px 11px; border-radius: 20px; background: rgba(15,30,70,.5); text-shadow: none; }
-/* 창이 떠 있으면 뒤 배경을 살짝 어둡게 해서 창 글씨에 눈이 가게 */
-.windows::before { content: ''; position: absolute; inset: 0 0 calc(var(--bar) * -1) 0; background: rgba(12,24,60,.38); opacity: 0; transition: opacity .25s; pointer-events: none; }
-.desk.has-win .windows::before { opacity: 1; }
-.desk.has-win .dfolder { animation-play-state: paused; }
-
-/* 창 안: 글씨 크게, 회색은 진하게, 필기체는 꾸밈 글자로만 */
-.win-title { font-size: 15px; }
-.kicker { font-family: var(--script); font-size: 34px; color: var(--blue); line-height: 1; }
-.ab-name { font-size: clamp(40px, 5vw, 58px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin-top: 2px; }
-.ab-name span { display: block; font-family: var(--impact); font-weight: 400; font-size: .5em; letter-spacing: .06em; color: var(--blue); margin-top: 6px; }
-.ab-roles { font-size: 22px; margin-top: 18px; }
-.ab-copy { font-size: 18px; line-height: 1.6; }
-.ab-copy b { font-size: 20px; }
-.ab-stats span { font-size: 15px; }
-.card h4, .awards h3, .archive h3 { font-family: var(--sans); font-weight: 800; color: var(--ink); -webkit-text-stroke: 0; letter-spacing: -.01em; }
-.card h4 { font-size: 26px; margin-bottom: 16px; }
-.card.lime h4 { color: var(--ink); }
-.card h4 .script, .awards h3 .script, .archive h3 .script { font-size: 1.25em; margin-right: 2px; }
-.card.lime h4 .script { color: #3e7a12; }
-.awards h3, .archive h3 { font-size: 40px; line-height: 1.1; }
-.awards .sub, .archive .sub { font-size: 16px; color: #444; }
-.card h5 { font-size: 14px; color: #333; }
-.bars li { font-size: 15px; grid-template-columns: 130px 1fr 24px; }
-.bars i { height: 12px; }
-.note { font-size: 13px; color: #555; }
-.dots li { font-size: 14px; }
-.row { padding: 12px 0; }
-.row b { font-size: 16px; }
-.row > span { font-size: 14px; color: #444; }
-.chips button { font-size: 13px; padding: 4px 11px; }
-.ex-side button { font-size: 16px; padding: 10px 12px; }
-.ex-side svg { width: 20px; height: 20px; }
-.ex-path { font-size: 15px; color: #444; }
-.ex-count { font-size: 14px; }
-.ex-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 26px 20px; padding: 24px; }
-.f-name { font-size: 16px; }
-.f-meta { font-size: 14px; color: #555; }
-.f-thumb em { font-size: 13px; padding: 4px 10px; }
-.aw-txt b { font-size: 18px; }
-.aw-txt span { font-size: 14px; color: #444; }
-.aw-txt em { font-size: 13px; }
-.aw { grid-template-columns: 84px 1fr; }
-.aw img, .aw .ph { width: 84px; height: 84px; }
-.v-cap { font-size: 15px; color: #e4e6ec; }
-.v-cap b { font-size: 17px; }
-.proj { font-size: 17px; line-height: 1.85; max-width: 800px; padding: 34px 40px 48px; }
-.summary dt { font-size: 11px; }
-.summary dd { font-size: 15px; }
-.headline { font-size: 25px; }
-.proj .h { font-size: 22px; }
-.proj .cap { font-size: 14px; color: #555; }
-.pager button { font-size: 15px; color: #333; }
-.links a, .links button { font-size: 15px; }
-.m-row { font-size: 16px; }
-.m-row span { font-size: 14px; color: #555; }
-.mail textarea { font-size: 16px; }
-.start button, .start a { font-size: 17px; }
-.results button { font-size: 16px; }
-.results small { font-size: 13px; color: #555; }
-
 @media (prefers-reduced-motion: reduce) {
   .dfolder, .desk-title, .desk-cow, .win.opening { animation: none; }
   .hero-slider img { transition: none; }
@@ -335,7 +269,7 @@ button.row:hover b { color: var(--blue); }
   .desk-bg img { object-position: 62% 60%; }
   .desk-top { top: 4%; font-size: 13px; }
   .desk-title { top: 36%; }
-  .desk-title .t1 { font-size: 4.2vw; }
+  .desk-title .t1 { font-size: 10vw; }
   .desk-title .t2 { font-size: 25vw; }
   .desk-title .t3 { font-size: 12vw; margin-right: -.2em; }
   .desk-cow { height: 29%; }
@@ -375,12 +309,6 @@ button.row:hover b { color: var(--blue); }
   .ex-path { padding: 10px 14px; }
   .awards, .archive { padding: 22px 16px 30px; }
   .ar-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .proj { padding: 20px 18px 34px; font-size: 16px; }
-  .ab-name { font-size: 40px; }
-  .ex-grid { grid-template-columns: repeat(2, 1fr); gap: 14px 8px; padding: 12px; }
-  .f-name { font-size: 15px; }
-  .f-meta { font-size: 13px; }
-  .awards h3, .archive h3 { font-size: 32px; }
-  .bars li { grid-template-columns: 104px 1fr 20px; font-size: 14px; }
+  .proj { padding: 20px 18px 34px; }
   .bars li { grid-template-columns: 96px 1fr 18px; }
 }
