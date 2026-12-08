@@ -316,11 +316,12 @@ const VIEWS = {
 };
 
 // 작품 창
+const BRIEF_OK = id => typeof BRIEF !== 'undefined' && !!BRIEF[id];
 function projectView(id) {
   const p = PROJECTS[id];
   if (!p) return null;
   return {
-    title: p.title, short: p.title, w: 900, h: 680, kind: 'project',
+    title: p.title, short: p.title, w: BRIEF_OK(id) ? 1160 : 900, h: BRIEF_OK(id) ? 780 : 680, kind: BRIEF_OK(id) ? 'case' : 'project',
     icon: `<img src="${img(thumbOf(id))}" alt="">`,
     render(body) {
       const media = p.video
@@ -351,6 +352,44 @@ function projectView(id) {
       const order = cat.items.map(it => it.id).filter(x => x && PROJECTS[x] && !PROJECTS[x].hidden);
       const i = order.indexOf(id);
       const prev = i > 0 ? order[i - 1] : null, next = i >= 0 && i < order.length - 1 ? order[i + 1] : null;
+      const pager = p.returnTo ? `<nav class="pager"><button type="button" data-open="p:${p.returnTo}">‹ 작품으로 돌아가기</button></nav>`
+        : `<nav class="pager">${prev ? `<button type="button" data-open="p:${prev}">‹ ${esc(PROJECTS[prev].title)}</button>` : '<span></span>'}${next ? `<button type="button" data-open="p:${next}">${esc(PROJECTS[next].title)} ›</button>` : '<span></span>'}</nav>`;
+      const B = BRIEF_OK(id) && BRIEF[id];
+      if (B) {
+        // 새 형식: 왼쪽 요약(고정) + 오른쪽 큰 그림과 한 줄 설명
+        const [name, sub] = p.title.split(/\s+—\s+/);
+        const fig = g => {
+          const cap = `<figcaption><b>${esc(g.t)}</b>${g.d ? `<span>${esc(g.d)}</span>` : ''}</figcaption>`;
+          if (g.colors) return `<figure class="cs-fig"><div class="cs-colors">${g.colors.map(([n, c]) => `<span style="--c:${c}"><i></i><b>${esc(n)}</b><small>${c}</small></span>`).join('')}</div>${cap}</figure>`;
+          const list = g.imgs || [g.img];
+          return `<figure class="cs-fig${g.crop ? ' crop' : ''}"><div class="cs-imgs n${list.length}"${g.bg ? ` style="--bg:${g.bg}"` : ''}>${list.map(x => `<img src="${img(x)}" alt="${esc(g.t)}" loading="lazy">`).join('')}</div>${cap}</figure>`;
+        };
+        const meta = [['연도', yearOf(id)], ['형태', B.kind === 'Team' ? '팀 프로젝트' : '개인 프로젝트'], ['역할', B.role || role], ['도구', tools.join(', ')]].filter(r => r[1]);
+        body.innerHTML = `
+        <article class="case">
+          <aside class="cs-info">
+            <p class="cs-tag">${esc(CATEGORIES[p.cat].back)}${AWARD[id] ? `<em>${esc(AWARD[id])}</em>` : ''}</p>
+            <h3 class="cs-name">${esc(name)}</h3>
+            ${sub ? `<p class="cs-sub">${esc(sub)}</p>` : ''}
+            <p class="cs-line">${esc(B.line)}</p>
+            <p class="cs-intro">${esc(B.intro)}</p>
+            <dl class="cs-meta">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+            <h4 class="cs-h">내가 한 일</h4>
+            <ol class="cs-did">${B.did.map(d => `<li>${esc(d)}</li>`).join('')}</ol>
+            ${links ? `<div class="links">${links}</div>` : ''}
+            ${pager}
+          </aside>
+          <div class="cs-gallery">
+            ${B.gallery.map(fig).join('')}
+            <details class="cs-more">
+              <summary>자세한 설명 보기</summary>
+              <div class="proj">${p.headline ? `<h3 class="headline">${esc(p.headline)}</h3>` : ''}${blocks}</div>
+            </details>
+          </div>
+        </article>`;
+        $$('.hero-wrap', body).forEach(bindSlider);
+        return;
+      }
       body.innerHTML = `
       <article class="proj">
         ${media}
@@ -358,8 +397,7 @@ function projectView(id) {
         <h3 class="headline">${esc(p.headline || '')}</h3>
         ${blocks}
         ${links ? `<div class="links">${links}</div>` : ''}
-        ${p.returnTo ? `<nav class="pager"><button type="button" data-open="p:${p.returnTo}">‹ 작품으로 돌아가기</button></nav>`
-          : `<nav class="pager">${prev ? `<button type="button" data-open="p:${prev}">‹ ${esc(PROJECTS[prev].title)}</button>` : '<span></span>'}${next ? `<button type="button" data-open="p:${next}">${esc(PROJECTS[next].title)} ›</button>` : '<span></span>'}</nav>`}
+        ${pager}
       </article>`;
       $$('.hero-wrap', body).forEach(bindSlider);
     },
