@@ -575,7 +575,7 @@ function bindSearch() {
 // 배경음악: 스피커를 누르면 재생 (브라우저가 자동 재생을 막음)
 function bindMusic() {
   const btn = $('.tb-sound');
-  const audio = new Audio('audio/layer01.mp3');
+  const audio = new Audio('audio/meadow.mp3');
   audio.loop = true; audio.volume = 0.45; audio.preload = 'none';
   const ui = on => { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? '배경음악 정지' : '배경음악 재생'); };
   btn.addEventListener('click', () => {

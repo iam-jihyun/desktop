@@ -7,7 +7,7 @@
   --sky: #e9efff;
   --lime: #c7ef6a;
   --ink: #15161a;
-  --bar: 74px;
+  --bar: 56px;
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='34' viewBox='0 0 28 34'%3E%3Cpath d='M2 2v26l7-6.5 4.5 10 4.5-2-4.5-9.8H23z' fill='%23fff' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2, default;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -49,30 +49,30 @@ input, textarea { font: inherit; color: inherit; }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 
 /* ---------- 작업 표시줄 ---------- */
-.taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar); z-index: 9000; display: flex; align-items: center; gap: 14px; padding: 0 3%;
+.taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bar); z-index: 9000; display: flex; align-items: center; gap: 8px; padding: 0 2%;
   background: rgba(40,70,20,.42); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); border-top: 1px solid rgba(255,255,255,.18); color: #fff; }
-.tb { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; color: #fff; flex: none; transition: background .2s; }
-.tb svg { width: 32px; height: 32px; }
-.tb-bat svg { width: 36px; }
-.tb-menu svg { width: 36px; height: 36px; }
+.tb { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 8px; color: #fff; flex: none; transition: background .2s; }
+.tb svg { width: 24px; height: 24px; }
+.tb-bat svg { width: 27px; }
+.tb-menu svg { width: 26px; height: 26px; }
 a.tb:hover, button.tb:hover, .tb[aria-expanded="true"] { background: rgba(255,255,255,.18); }
-.tb-search { display: flex; align-items: center; gap: 10px; width: min(300px, 24vw); height: 46px; padding: 0 14px; border: 3px solid #fff; border-radius: 30px; margin-right: 10px; flex: none; cursor: text; }
-.tb-search svg { width: 22px; height: 22px; flex: none; }
-.tb-search input { flex: 1; min-width: 0; border: 0; background: none; color: #fff; font-weight: 500; font-size: 16px; outline: none; cursor: text; }
+.tb-search { display: flex; align-items: center; gap: 10px; width: min(250px, 22vw); height: 36px; padding: 0 12px; border: 2px solid #fff; border-radius: 30px; margin-right: 8px; flex: none; cursor: text; }
+.tb-search svg { width: 17px; height: 17px; flex: none; }
+.tb-search input { flex: 1; min-width: 0; border: 0; background: none; color: #fff; font-weight: 500; font-size: 14px; outline: none; cursor: text; }
 .tb-search input::placeholder { color: rgba(255,255,255,.72); }
 .tb-search input::-webkit-search-cancel-button { filter: invert(1); }
 .tb-search:focus-within { background: rgba(255,255,255,.12); }
 .tasks { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-.tb-win { flex: 0 1 180px; min-width: 70px; height: 44px; padding: 0 14px; border-radius: 10px; background: rgba(255,255,255,.12); color: #fff; font-size: 14px; font-weight: 600; position: relative; }
+.tb-win { flex: 0 1 170px; min-width: 70px; height: 38px; padding: 0 12px; border-radius: 8px; background: rgba(255,255,255,.12); color: #fff; font-size: 13px; font-weight: 600; position: relative; }
 .tb-win span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tb-win::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: rgba(255,255,255,.6); }
+.tb-win::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: rgba(255,255,255,.6); }
 .tb-win.on { background: rgba(255,255,255,.3); }
 .tb-win.on::after { width: 30px; margin-left: -15px; background: var(--yellow); }
 .tb-win:hover { background: rgba(255,255,255,.24); }
 .tb-right { display: flex; align-items: center; gap: 6px; flex: none; }
 .tb-sound .x { display: block; } .tb-sound .w { display: none; }
 .tb-sound.on .x { display: none; } .tb-sound.on .w { display: block; }
-.tb-clock { display: flex; flex-direction: column; align-items: flex-end; margin-left: 14px; font-size: 19px; line-height: 1.2; }
+.tb-clock { display: flex; flex-direction: column; align-items: flex-end; margin-left: 10px; font-size: 13px; line-height: 1.3; }
 .tb-clock b { font-weight: 500; }
 
 .start, .results { position: absolute; bottom: calc(var(--bar) + 10px); z-index: 9001; border-radius: 16px; color: var(--ink);
@@ -260,12 +260,12 @@ button.row:hover b { color: var(--blue); }
 }
 @media (max-width: 1000px) {
   .tb-wifi, .tb-bat, .tb-search > svg:last-child { display: none; }
-  .tb-clock { margin-left: 4px; font-size: 16px; }
+  .tb-clock { margin-left: 4px; }
 }
 
 /* ---------- 휴대폰: 창이 화면을 꽉 채움 ---------- */
 @media (max-width: 700px) {
-  :root { --bar: 62px; }
+  :root { --bar: 54px; }
   .desk-bg img { object-position: 62% 60%; }
   .desk-top { top: 4%; font-size: 13px; }
   .desk-title { top: 36%; }
@@ -282,14 +282,14 @@ button.row:hover b { color: var(--blue); }
   .dfolder:nth-child(4) { left: 75% !important; top: 66% !important; }
   .dfolder:nth-child(5) { left: 40% !important; top: 14% !important; }
   .taskbar { gap: 4px; padding: 0 8px; }
-  .tb { width: 40px; height: 40px; }
-  .tb svg { width: 26px; height: 26px; }
+  .tb { width: 36px; height: 36px; }
+  .tb svg { width: 22px; height: 22px; }
   .tb-pin { display: none; }
-  .tb-search { flex: 1; min-width: 0; width: auto; height: 40px; padding: 0 10px; border-width: 2px; margin: 0; }
+  .tb-search { flex: 1; min-width: 0; width: auto; height: 34px; padding: 0 10px; margin: 0; }
   .tasks { flex: 0 1 auto; max-width: 34%; }
   .tb-win:not(.on) { display: none; }
   .tb-search { min-width: 110px; }
-  .tb-win { flex: 0 0 auto; min-width: 0; max-width: 90px; padding: 0 10px; height: 40px; font-size: 12px; }
+  .tb-win { flex: 0 0 auto; min-width: 0; max-width: 90px; padding: 0 10px; height: 36px; font-size: 12px; }
   .tb-clock { font-size: 13px; }
   .tb-clock span { display: none; }
   .start { left: 8px; right: 8px; width: auto; }
