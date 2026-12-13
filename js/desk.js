@@ -207,7 +207,6 @@ const VIEWS = {
           <div class="ab-photo"><img src="${img(BIO.poster)}" alt="흐르는 경계, DAH 포스터"></div>
           <div class="ab-hi">
             <h3 class="script">hi, i'm jihyun!</h3>
-            <p class="script sm">what i do</p>
             <p class="ab-roles">DESIGNER · PLANNER · CREATOR</p>
             <p class="ab-copy"><b>What if, I make it.</b><br>상상을 결과물로 완성하는 디자이너 이지현입니다.</p>
             <div class="ab-stats">
@@ -220,8 +219,7 @@ const VIEWS = {
         <div class="ab-grid">
           <section class="card sky">
             <h4 class="script">my skills</h4>
-            <ul class="bars">${TOOL_COUNT.map(([t, n]) => `<li><span>${esc(t)}</span><i style="--v:${n / TOOL_COUNT[0][1]}"></i><b>${n}</b></li>`).join('')}</ul>
-            <p class="note">작품 설명에 적힌 도구를 센 숫자예요</p>
+            <ul class="bars">${TOOL_COUNT.map(([t, n]) => { const lv = n >= 10 ? 5 : n >= 6 ? 4 : n >= 4 ? 3 : 2; return `<li><span>${esc(t)}</span><i style="--v:${lv / 5}"></i><b>${lv === 5 ? 'MAX' : `Lv.${lv}`}</b></li>`; }).join('')}</ul>
             <h5>Certification</h5>
             <ul class="dots">${BIO.certifications.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
           </section>
@@ -327,7 +325,7 @@ const VIEWS = {
 };
 
 // 작품 창
-const BRIEF_OK = id => typeof BRIEF !== 'undefined' && !!BRIEF[id];
+const BRIEF_OK = () => false;   // 슬라이드 형식은 쓰지 않음 (모든 작품 같은 형식)
 // 새 설명(NOTE)이 있으면: 옛 글은 빼고 그림만 남김. 그림 바로 위 제목은 [ ] 떼고 남김
 const MEDIA = ['img', 'imgs', 'slides', 'cap'];
 function mediaOnly(body) {
@@ -340,7 +338,7 @@ function mediaOnly(body) {
 const HNAME = { 'Card Deck Design': '카드 모아 보기', 'Graphic Design': '로고와 글자', 'Character Design & 2D Illustrator': '캐릭터와 소품 그림', 'Character Design': '캐릭터 그림',
   'Character Goods': '굿즈로 만들면', 'Story Pages': '동화책 속 장면', 'Characters': '등장인물', 'Five Trials': '다섯 번의 재판', 'World': '세계 구조', 'Webtoon': '웹툰 한 컷',
   'Storyboard': '스토리보드', 'Poster': '포스터', 'Logo & Symbol': '로고와 점', 'Brand Book': '브랜드북', 'Process': '만드는 과정', 'Lighting': '조명 바꿔 보기', 'Exercises': '연습 모델링', 'Game': '게임 화면' };
-const ROWNAME = { YEAR: '만든 때', ROLE: '맡은 일', TOOLS: '쓴 프로그램', AWARD: '수상' };
+const ROWNAME = { YEAR: '만든 날짜', ROLE: '맡은 일', TOOLS: '사용 프로그램', AWARD: '수상' };
 function noteHTML(N) {
   const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
   return `<section class="note">
@@ -387,8 +385,9 @@ function projectView(id) {
       const order = cat.items.map(it => it.id).filter(x => x && PROJECTS[x] && !PROJECTS[x].hidden);
       const i = order.indexOf(id);
       const prev = i > 0 ? order[i - 1] : null, next = i >= 0 && i < order.length - 1 ? order[i + 1] : null;
-      const pager = p.returnTo ? `<nav class="pager"><button type="button" data-open="p:${p.returnTo}">‹ 작품으로 돌아가기</button></nav>`
-        : `<nav class="pager">${prev ? `<button type="button" data-open="p:${prev}">‹ ${esc(PROJECTS[prev].title)}</button>` : '<span></span>'}${next ? `<button type="button" data-open="p:${next}">${esc(PROJECTS[next].title)} ›</button>` : '<span></span>'}</nav>`;
+      const row = (dir, x) => `<button type="button" data-open="p:${x}"><span>${dir}</span><b>${esc(PROJECTS[x].title)}</b></button>`;
+      const pager = p.returnTo ? `<nav class="pager">${row('◀ 돌아가기', p.returnTo)}</nav>`
+        : `<nav class="pager">${next ? row('▲ 다음 작품', next) : ''}${prev ? row('▼ 이전 작품', prev) : ''}</nav>`;
       const B = BRIEF_OK(id) && BRIEF[id];
       if (B) {
         // 슬라이드 형식: 한 장에 한 가지만 크게 (참고: 캔바식 포트폴리오 슬라이드)
@@ -456,7 +455,7 @@ function projectView(id) {
       body.innerHTML = `
       <article class="proj">
         ${media}
-        ${rows.length > 1 ? `<dl class="summary">${rows.map(([k, v]) => `<div${k === 'AWARD' ? ' class="aw"' : ''}><dt>${ROWNAME[k] || k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+        ${rows.length > 1 ? `<dl class="summary">${rows.map(([k, v]) => `<div${k === 'AWARD' ? ' class="is-aw"' : ''}><dt>${ROWNAME[k] || k}</dt><dd>${k === 'AWARD' ? `~${esc(v)}~<i>♥</i>` : esc(v)}</dd></div>`).join('')}</dl>` : ''}
         <h3 class="headline">${esc(p.headline || '')}</h3>
         ${blocks}
         ${links ? `<div class="links">${links}</div>` : ''}

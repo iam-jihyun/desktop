@@ -733,3 +733,33 @@ a.tb:hover, button.tb:hover, .tb[aria-expanded="true"] { background: rgba(255,25
 .win .ab-copy { font-family: 'Gulim', '굴림', 'Dotum', '돋움', Tahoma, sans-serif; font-size: 14px; line-height: 1.8; color: #333; letter-spacing: -.01em; }
 .win .ab-copy b { font-family: Verdana, Tahoma, sans-serif; font-size: 14px; color: #d6246e; }
 .win .ab-copy b::before { content: '♡ '; }
+
+/* 능력치 */
+.win .bars li { grid-template-columns: 112px 1fr 40px; }
+.win .bars b { font-family: var(--xpt); font-style: italic; font-size: 12px; color: #0b3fc4; text-align: left; }
+.win .bars li:first-child b { color: #e8261c; }
+@media (max-width: 700px) { .win .bars li { grid-template-columns: 96px 1fr 38px; } }
+
+/* 작품 정보 칸 */
+.win .summary { gap: 6px; }
+.win .summary div { padding: 6px 12px; }
+.win .summary dt { font-family: 'Dotum', '돋움', 'Gulim', Tahoma, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0; }
+.win .summary dd { font-family: 'Gulim', '굴림', 'Dotum', Tahoma, sans-serif; font-size: 13px; font-weight: 700; }
+.win .summary div.is-aw { background: #ffeef6; border-color: #ff9cc6; }
+.win .summary div.is-aw dt { color: #d6246e; }
+.win .summary div.is-aw dd { color: #d6246e; }
+.win .summary div.is-aw dd i { font-style: normal; margin-left: 3px; animation: twinkle 1s steps(2) infinite; }
+
+/* 작품 제목줄: 2000년대 인터넷 */
+.win .proj .headline { font-family: 'Gulim', '굴림', 'Dotum', '돋움', Tahoma, sans-serif; font-size: 15px; font-weight: 700; color: #1a3f9e; letter-spacing: -.02em;
+  padding: 8px 10px 7px 30px; margin: 18px 0 4px; position: relative; background: linear-gradient(90deg, #e6eeff, #fff 80%); border-left: 4px solid #2f63d8; border-bottom: 1px dotted #7a96df; }
+.win .proj .headline::before { content: '▶'; position: absolute; left: 11px; top: 9px; font-size: 11px; color: #f09a1c; }
+
+/* 이전/다음: 옛날 게시판 */
+.win .pager { display: block; margin-top: 34px; padding: 0; border-top: 2px solid #2f63d8; border-bottom: 2px solid #2f63d8; }
+.win .pager button { display: flex; align-items: center; gap: 14px; width: 100%; max-width: none; text-align: left !important; padding: 8px 10px; font-family: 'Gulim', '굴림', 'Dotum', Tahoma, sans-serif; font-size: 13px; color: #333; }
+.win .pager button + button { border-top: 1px dotted #aab8d8; }
+.win .pager button span { flex: none; width: 92px; font-weight: 700; color: #2f63d8; font-size: 12px; }
+.win .pager button b { font-weight: 400; }
+.win .pager button:hover { background: #fff7d6; color: #000; }
+.win .pager button:hover b { text-decoration: underline; }
