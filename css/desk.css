@@ -724,3 +724,12 @@ a.tb:hover, button.tb:hover, .tb[aria-expanded="true"] { background: rgba(255,25
   .nt-hi { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .desk-top > span:first-child, .desk-top > span:first-child::before, .desk-top > span:first-child::after { animation: none; } }
+
+/* About Me 머리말: 옛날 느낌 */
+.win .ab-hi .sm { margin: 14px 0 0 60px; }
+.win .ab-roles { margin-top: 30px; font-family: 'Arial Black', 'Anton', Impact, sans-serif; font-style: italic; font-weight: 900; font-size: clamp(16px, 1.75vw, 23px); white-space: nowrap; letter-spacing: .01em;
+  color: transparent; background: linear-gradient(#6fa2ff 0, #2a5fe0 48%, #0b2f86 52%, #3a72f0 100%); -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(1px 1px 0 #fff) drop-shadow(2px 2px 0 #9db9eb); }
+.win .ab-copy { font-family: 'Gulim', '굴림', 'Dotum', '돋움', Tahoma, sans-serif; font-size: 14px; line-height: 1.8; color: #333; letter-spacing: -.01em; }
+.win .ab-copy b { font-family: Verdana, Tahoma, sans-serif; font-size: 14px; color: #d6246e; }
+.win .ab-copy b::before { content: '♡ '; }
