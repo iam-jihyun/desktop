@@ -46,14 +46,23 @@ const TOOL_COUNT = (() => {
 
 /* ---------- 아이콘 ---------- */
 let gid = 0;
+// 옛날 윈도우 느낌 노란 폴더 (번들번들 그라데이션)
 const folderSVG = () => {
-  const a = `fb${++gid}`, b = `ff${gid}`;
-  return `<svg viewBox="0 0 64 52" aria-hidden="true"><defs>
-  <linearGradient id="${a}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe6ee"/></linearGradient>
-  <linearGradient id="${b}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#eef2f6"/></linearGradient></defs>
-  <path d="M3 7a4 4 0 0 1 4-4h15l5 5h30a4 4 0 0 1 4 4v33a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="url(#${a})"/>
-  <path d="M2 18a4 4 0 0 1 4-4h52a4 4 0 0 1 4 4l-2 27a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="url(#${b})"/></svg>`;
+  const a = `fb${++gid}`, b = `ff${gid}`, c = `fg${gid}`;
+  return `<svg viewBox="0 0 64 56" aria-hidden="true"><defs>
+  <linearGradient id="${a}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7d36b"/><stop offset="1" stop-color="#d99a1e"/></linearGradient>
+  <linearGradient id="${b}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff3bf"/><stop offset=".45" stop-color="#ffd85c"/><stop offset="1" stop-color="#eba92a"/></linearGradient>
+  <linearGradient id="${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+  <path d="M4 9a3 3 0 0 1 3-3h16l5 5h29a3 3 0 0 1 3 3v34a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="url(#${a})" stroke="#a8700c" stroke-width="1.2"/>
+  <rect x="10" y="13" width="44" height="30" rx="1" fill="#fff" stroke="#c9c9c9"/>
+  <path d="M14 19h30M14 24h26M14 29h32" stroke="#9db4d8" stroke-width="1.6"/>
+  <path d="M2 22a3 3 0 0 1 3-3h54a3 3 0 0 1 3 3l-3 26a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="url(#${b})" stroke="#b67c10" stroke-width="1.2"/>
+  <path d="M6 22.5h52l-1 7H7z" fill="url(#${c})"/></svg>`;
 };
+const mailSVG = () => `<svg viewBox="0 0 64 56" aria-hidden="true">
+  <rect x="4" y="10" width="56" height="38" rx="3" fill="#fdfdf6" stroke="#8a8f9c" stroke-width="1.4"/>
+  <path d="M5 12l27 20 27-20" fill="#e9ecf2" stroke="#8a8f9c" stroke-width="1.4" stroke-linejoin="round"/>
+  <circle cx="50" cy="40" r="9" fill="#3aa13a" stroke="#1f6b1f"/><path d="M45.5 40h9M50 35.5v9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 const ICON = {
   menu: '<svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
   search: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
@@ -569,8 +578,8 @@ function build() {
   $('#year2').textContent = SITE.year;
 
   $('#icons').innerHTML = DESK.map((f, i) => `
-    <button type="button" class="dfolder" data-open="${f.key}" style="left:${f.x}%;top:${f.y}%;--d:${(i * 0.7).toFixed(1)}s">
-      <span class="ic">${folderSVG()}</span><span class="lb">${esc(f.label)}</span>
+    <button type="button" class="dfolder" data-open="${f.key}" style="left:14px;top:${46 + i * 96}px">
+      <span class="ic">${f.key === 'contact' ? mailSVG() : folderSVG()}</span><span class="lb">${esc(f.label)}</span>
     </button>`).join('');
 
   $('#start').innerHTML = `
@@ -580,7 +589,7 @@ function build() {
     <a href="${SITE.instagram}" target="_blank" rel="noopener">${ICON.globe}Instagram ↗</a>`;
 
   $('#taskbar').innerHTML = `
-    <button class="tb tb-menu" type="button" aria-label="시작 메뉴" aria-expanded="false" aria-controls="start">${ICON.menu}</button>
+    <button class="tb tb-menu" type="button" aria-label="시작 메뉴" aria-expanded="false" aria-controls="start"><i class="st-ball" aria-hidden="true"></i><span>start</span></button>
     <label class="tb-search">${ICON.search}<input type="search" placeholder="작품 검색" aria-label="작품 검색" autocomplete="off">${ICON.mic}</label>
     <button class="tb tb-pin" type="button" data-open="projects" aria-label="Projects 열기">${ICON.folder}</button>
     <a class="tb tb-pin" href="${SITE.instagram}" target="_blank" rel="noopener" aria-label="인스타그램">${ICON.globe}</a>

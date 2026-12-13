@@ -469,5 +469,115 @@ button.row:hover b { color: var(--blue); }
 }
 
 /* 3D 젖소 (js/cow3d.js) */
-.desk-cow3d { position: absolute; left: 50%; bottom: calc(var(--bar) + 1%); width: min(46vh, 44vw); height: min(46vh, 44vw); transform: translateX(-46%); pointer-events: none; animation: cowIn .9s cubic-bezier(.2,.9,.3,1.1) .55s both; }
-@media (max-width: 700px) { .desk-cow3d { width: 74vw; height: 74vw; } }
+.desk-cow3d { position: absolute; left: 50%; bottom: calc(var(--bar) + 1%); width: min(70vh, 56vw); height: calc(100% - var(--bar) - 4%); transform: translateX(-46%); pointer-events: none; animation: cowIn .9s cubic-bezier(.2,.9,.3,1.1) .55s both; }
+@media (max-width: 700px) { .desk-cow3d { width: 100vw; height: calc(100% - var(--bar) - 8%); } }
+
+/* =========================================================
+   옛날 윈도우(XP 느낌) 겉모습 — 위 스타일을 덮어씀
+   ========================================================= */
+:root { --bar: 40px; --xp: 'Tahoma', 'Segoe UI', 'Pretendard Variable', sans-serif; --xpt: 'Trebuchet MS', 'Tahoma', 'Pretendard Variable', sans-serif; }
+
+/* 바탕화면 아이콘: 왼쪽에 줄 맞춰 */
+.dfolder { width: 84px; gap: 3px; padding: 4px 2px; border-radius: 0; animation: none; }
+.dfolder .ic { width: 52px; filter: drop-shadow(2px 3px 2px rgba(0,0,0,.35)); transition: none; }
+.dfolder .lb { font-family: var(--xp); font-size: 12px; font-weight: 400; padding: 1px 3px; text-shadow: 1px 1px 1px #000, 0 0 2px rgba(0,0,0,.6); }
+.dfolder:hover, .dfolder:focus-visible { background: none; outline: none; }
+.dfolder:hover .ic { transform: none; }
+.dfolder:hover .lb, .dfolder:focus-visible .lb { background: #316ac5; text-shadow: none; outline: 1px dotted #fff; }
+.dfolder:focus-visible .ic, .dfolder:active .ic { filter: drop-shadow(2px 3px 2px rgba(0,0,0,.35)) sepia(1) hue-rotate(180deg) saturate(3) brightness(.85); }
+.dfolder.drag { background: none; }
+
+/* 작업 표시줄 */
+.taskbar { height: var(--bar); gap: 6px; padding: 0; border-top: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: linear-gradient(#3d95ff 0, #2a6bf0 8%, #245ddb 40%, #2257d6 88%, #1941a5 100%); box-shadow: inset 0 1px 0 #5aa6ff; font-family: var(--xp); }
+.tb.tb-menu { width: auto; height: 100%; flex: none; padding: 0 22px 0 10px; gap: 7px; display: flex; align-items: center; border-radius: 0 14px 14px 0;
+  background: radial-gradient(ellipse at 40% 0%, #8fe27b 0, #3fae2d 45%, #2c8c1f 100%); box-shadow: inset -2px -2px 3px rgba(0,0,0,.25), inset 2px 2px 3px rgba(255,255,255,.45), 2px 0 3px rgba(0,0,0,.35); }
+.tb-menu span { font-family: var(--xpt); font-style: italic; font-weight: 700; font-size: 21px; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,.55); letter-spacing: .01em; padding-right: 2px; }
+.tb-menu .st-ball { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 18%, #fff3a0 30%, #ff9d1e 70%, #d9600a 100%); box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+a.tb:hover, button.tb:hover, .tb[aria-expanded="true"] { background: rgba(255,255,255,.14); }
+.tb-menu:hover, .tb-menu[aria-expanded="true"] { background: radial-gradient(ellipse at 40% 0%, #a6f090 0, #4cc23a 45%, #2f9a22 100%); }
+.tb-menu[aria-expanded="true"] { box-shadow: inset 2px 2px 4px rgba(0,0,0,.4); }
+.tb { width: 32px; height: 32px; border-radius: 3px; }
+.tb svg { width: 20px; height: 20px; }
+.tb-search { height: 26px; width: min(210px, 20vw); border: 1px solid #1941a5; border-radius: 2px; background: #fff; color: #555; padding: 0 6px; gap: 6px; box-shadow: inset 1px 1px 2px rgba(0,0,0,.35); margin: 0 4px 0 2px; }
+.tb-search svg { width: 14px; height: 14px; color: #245ddb; }
+.tb-search input { color: #111; font-size: 12px; font-weight: 400; }
+.tb-search input::placeholder { color: #8a8a8a; }
+.tb-search input::-webkit-search-cancel-button { filter: none; }
+.tb-search:focus-within { background: #fff; }
+.tasks { gap: 3px; align-items: center; }
+.tb-win { flex: 0 1 160px; height: 30px; border-radius: 3px; padding: 0 10px; font-size: 12px; font-weight: 400; text-align: left;
+  background: linear-gradient(#4a9bff, #2f78f0 50%, #2c6fe6); border: 1px solid #1b4fbf; box-shadow: inset 1px 1px 0 rgba(255,255,255,.35); }
+.tb-win::after, .tb-win.on::after { display: none; }
+.tb-win.on { background: linear-gradient(#1c4fc0, #1e58cf); box-shadow: inset 1px 1px 3px rgba(0,0,0,.5); }
+.tb-win:hover { background: linear-gradient(#6aaeff, #3b86ff); }
+.tb-right { height: 100%; gap: 2px; padding: 0 12px 0 8px; background: linear-gradient(#18a7f0, #0f8ce0 50%, #0c78d0); border-left: 1px solid #0a5bb0; box-shadow: inset 1px 0 0 #3fc0ff; }
+.tb-right .tb { width: 24px; height: 24px; }
+.tb-right .tb svg { width: 17px; height: 17px; }
+.tb-clock { font-size: 12px; margin-left: 8px; line-height: 1.2; }
+.tb-clock b { font-weight: 400; }
+.tb-clock span { font-size: 10px; opacity: .85; }
+
+/* 시작 메뉴 / 검색 결과 */
+.start, .results { bottom: var(--bar); border-radius: 8px 8px 0 0; backdrop-filter: none; -webkit-backdrop-filter: none; font-family: var(--xp);
+  background: #fff; border: 2px solid #1c52c9; box-shadow: 3px 3px 8px rgba(0,0,0,.45); overflow: hidden; }
+.start { left: 0; width: 290px; padding: 0 0 6px; }
+.start b { font-family: var(--xpt); font-style: italic; font-weight: 700; font-size: 18px; color: #fff; padding: 12px 14px; margin-bottom: 6px; text-shadow: 1px 1px 2px rgba(0,0,0,.5);
+  background: linear-gradient(#3b8cf5, #1f5fd6 60%, #1a4fbf); border-bottom: 2px solid #f3913c; }
+.start button, .start a { border-radius: 0; font-weight: 400; font-size: 13px; padding: 8px 14px; }
+.start svg { width: 26px; height: 26px; color: #e9b02c; }
+.start button:hover, .start a:hover { background: #316ac5; color: #fff; }
+.start hr { border-top: 1px solid #c5cfe6; }
+.results { left: 120px; padding: 4px; }
+.results button { border-radius: 0; font-size: 13px; }
+.results img { border-radius: 0; border: 1px solid #aaa; }
+.results button:hover, .results button:focus-visible { background: #316ac5; color: #fff; }
+.results button:hover small { color: #dde6ff; }
+
+/* 창: 파란 제목 표시줄 + 굵은 테두리 */
+.win { border-radius: 8px 8px 0 0; border: 3px solid #0842d8; border-top: 0; background: #ece9d8;
+  box-shadow: 4px 4px 10px rgba(0,0,0,.4); }
+.win:not(.top) { border-color: #7a96df; box-shadow: 3px 3px 8px rgba(0,0,0,.3); }
+.win-bar { height: 32px; padding: 0 4px 0 8px; gap: 6px; border-bottom: 0; border-radius: 7px 7px 0 0; color: #fff;
+  background: linear-gradient(#0a5ff2 0, #3d95ff 8%, #0a5ae6 20%, #0a4fd8 50%, #0950d6 88%, #0839b2 100%); margin: 0 -3px; }
+.win:not(.top) .win-bar { background: linear-gradient(#7c9fe8, #9db9eb 10%, #7a9ae0 60%, #7896dc); }
+.win-ic { color: #fff; width: 18px; height: 18px; }
+.win-ic svg { width: 16px; height: 16px; }
+.win-ic img { width: 16px; height: 16px; border-radius: 2px; }
+.win-title { font-family: var(--xpt); font-size: 13px; font-weight: 700; text-shadow: 1px 1px 1px rgba(0,0,0,.6); }
+.win-btns { gap: 2px; }
+.win-btns button { width: 23px; height: 23px; border-radius: 3px; color: #fff; border: 1px solid #fff;
+  background: radial-gradient(circle at 30% 25%, #5d9bff, #2663e6 70%, #1b4fc8); box-shadow: inset -1px -1px 1px rgba(0,0,0,.3); }
+.win-btns svg { width: 10px; height: 10px; }
+.win-btns svg path, .win-btns svg rect { stroke-width: 2.2; }
+.win-btns button:hover { background: radial-gradient(circle at 30% 25%, #8ab8ff, #3d7bff 70%, #2a5fe0); }
+.win-btns .b-close { background: radial-gradient(circle at 30% 25%, #f39478, #e2582f 60%, #c03c16); }
+.win-btns .b-close:hover { background: radial-gradient(circle at 30% 25%, #ffb59d, #f06a3e 60%, #d24a1f); }
+.win:not(.top) .win-btns button { opacity: .7; }
+.win-body { background: #fff; margin: 0 0 0 0; border-top: 1px solid #0839b2; font-family: var(--sans); }
+.win.max { border-radius: 0; }
+
+@media (max-width: 1000px) {
+  .tb.tb-menu { padding: 0 14px 0 8px; }
+  .tb-menu span { font-size: 18px; }
+}
+@media (max-width: 700px) {
+  :root { --bar: 44px; }
+  .dfolder { width: 70px; }
+  .dfolder .ic { width: 42px; }
+  .dfolder .lb { font-size: 11px; }
+  .dfolder:nth-child(n) { top: 40px !important; }
+  .dfolder:nth-child(1) { left: 2% !important; }
+  .dfolder:nth-child(2) { left: 21.5% !important; }
+  .dfolder:nth-child(3) { left: 41% !important; }
+  .dfolder:nth-child(4) { left: 60.5% !important; }
+  .dfolder:nth-child(5) { left: 80% !important; }
+  .tb.tb-menu { padding: 0 12px 0 6px; gap: 5px; }
+  .tb-menu span { font-size: 17px; }
+  .tb-search { height: 28px; }
+  .tb-right { padding: 0 8px 0 6px; }
+  .tb-win { height: 32px; }
+  .win { border-radius: 0; border-width: 0; }
+  .win-bar { height: 38px; border-radius: 0; margin: 0; }
+  .win-btns button { width: 28px; height: 28px; }
+}
