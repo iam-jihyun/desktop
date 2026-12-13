@@ -114,11 +114,15 @@ function openWin(key, opts = {}) {
       </header>
       <div class="win-body"></div>`;
     const desk = $('#desk').getBoundingClientRect();
-    const W = Math.min(def.w || 820, desk.width - 40), H = Math.min(def.h || 600, desk.height - 120);
-    const step = (cascade++ % 6) * 28;
+    // 큰 창: 화면 가로 2/3, 세로는 작업 표시줄 위까지 거의 꽉 (메일 창만 작게)
+    const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar')) || 40;
+    const big = def.kind !== 'contact';
+    const W = big ? Math.min(Math.max(desk.width * 0.66, Math.min(def.w || 820, 900)), desk.width - 40) : Math.min(def.w || 620, desk.width - 40);
+    const H = big ? Math.max(360, (desk.height - bar) * 0.88) : Math.min(def.h || 600, desk.height - bar - 60);
+    const step = (cascade++ % 6) * 24;
     el.style.width = `${W}px`; el.style.height = `${H}px`;
-    el.style.left = `${Math.max(10, (desk.width - W) / 2 - 80 + step)}px`;
-    el.style.top = `${Math.max(10, (desk.height - 74 - H) / 2 - 50 + step)}px`;
+    el.style.left = `${Math.max(10, (desk.width - W) / 2 + step)}px`;
+    el.style.top = `${Math.max(8, Math.min((desk.height - bar - H) / 2 + step, desk.height - bar - H - 6))}px`;
     $('#windows').append(el);
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'tb-win';
