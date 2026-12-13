@@ -684,3 +684,43 @@ a.tb:hover, button.tb:hover, .tb[aria-expanded="true"] { background: rgba(255,25
 .desk { touch-action: none; }
 .desk.cow-hover { cursor: grab; }
 .desk.cow-drag, .desk.cow-drag * { cursor: grabbing !important; }
+
+/* ---------- 작품 설명: 2000년대 홈피 느낌 ---------- */
+.note { margin: 22px 0 8px; display: grid; gap: 14px; font-family: var(--xp), var(--sans); line-height: 1.7; }
+.nt-hi { font-family: var(--xpt); font-style: italic; font-weight: 700; font-size: 22px; color: #0b3fc4; text-align: center; padding: 10px 14px;
+  background: repeating-linear-gradient(45deg, #fffdf0 0 8px, #fff6cf 8px 16px); border: 1px dashed #e0a526; text-shadow: 1px 1px 0 #fff; }
+.nt-hi::before, .nt-hi::after { content: ' ✧ '; color: #ff7ab8; font-style: normal; }
+.nt-box { border: 1px solid #7a96df; background: #fff; box-shadow: 2px 2px 0 rgba(0,0,0,.12); }
+.nt-box h5 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 10px; font-size: 13px; font-weight: 700; color: #fff;
+  background: linear-gradient(#5a8ff5, #2f63d8); text-shadow: 1px 1px 0 rgba(0,0,0,.35); }
+.nt-box h5 i { font-style: normal; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: #2f63d8; font-size: 11px; text-shadow: none; }
+.nt-box p, .nt-box ul { margin: 0; padding: 10px 14px 12px; font-size: 14px; white-space: normal; }
+.nt-box ul { list-style: none; display: grid; gap: 4px; }
+.nt-box li { padding-left: 20px; position: relative; }
+.nt-box li::before { content: '▶'; position: absolute; left: 2px; top: 1px; font-size: 10px; color: #3fae2d; }
+.nt-box.pts { border-color: #e0a526; }
+.nt-box.pts h5 { background: linear-gradient(#ffcf5a, #f09a1c); }
+.nt-box.pts h5 i { color: #f09a1c; }
+.nt-box.pts li::before { content: '♥'; color: #ff5fa2; font-size: 11px; }
+.win .proj .h { font-family: var(--xpt); font-weight: 700; font-size: 15px; color: #0b3fc4; text-align: left; border-bottom: 2px dotted #7a96df; padding-bottom: 4px; }
+.win .proj .headline { font-family: var(--xpt); font-size: 17px; }
+
+/* ---------- 위쪽 글자: 반짝이 글씨 + 반들반들 배지 ---------- */
+.desk-top { align-items: center; font-family: var(--xp); }
+.desk-top > span:first-child { font-size: 14px; font-weight: 700; letter-spacing: .06em; color: transparent;
+  background: linear-gradient(100deg, #fff 0 30%, #ffd6f0 38%, #fff 44%, #c9f0ff 52%, #fff 60% 100%); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; text-shadow: none;
+  filter: drop-shadow(1px 1px 0 #1d3f9e) drop-shadow(0 0 3px rgba(120,190,255,.9)); animation: glitter 3.5s linear infinite; }
+.desk-top > span:first-child::before { content: '✦ '; color: #fff6a0; -webkit-text-fill-color: #fff6a0; animation: twinkle 1.2s steps(2) infinite; }
+.desk-top > span:first-child::after { content: ' ✦'; color: #ffc6ea; -webkit-text-fill-color: #ffc6ea; animation: twinkle 1.2s steps(2) .6s infinite; }
+@keyframes glitter { to { background-position: -250% 0; } }
+@keyframes twinkle { 50% { opacity: .15; } }
+#year { font-size: 12px; font-weight: 700; padding: 2px 11px; border-radius: 20px; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.4);
+  background: linear-gradient(#ffb45a 0, #ff8a1e 50%, #f06c00 51%, #ff9a3a 100%); border: 1px solid #b54d00;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 3px rgba(0,0,0,.35); }
+@media (max-width: 700px) {
+  .desk-top > span:first-child { font-size: 11px; }
+  #year { font-size: 10px; padding: 1px 8px; }
+  .nt-hi { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .desk-top > span:first-child, .desk-top > span:first-child::before, .desk-top > span:first-child::after { animation: none; } }

@@ -328,6 +328,29 @@ const VIEWS = {
 
 // 작품 창
 const BRIEF_OK = id => typeof BRIEF !== 'undefined' && !!BRIEF[id];
+// 새 설명(NOTE)이 있으면: 옛 글은 빼고 그림만 남김. 그림 바로 위 제목은 [ ] 떼고 남김
+const MEDIA = ['img', 'imgs', 'slides', 'cap'];
+function mediaOnly(body) {
+  return body.filter((b, i) => {
+    if (MEDIA.includes(b[0])) return true;
+    if (b[0] === 'h' || b[0] === 'sub') { const n = body[i + 1]; return n && MEDIA.includes(n[0]); }
+    return false;
+  }).map(b => (b[0] === 'h' || b[0] === 'sub') ? ['h', b[1].replace(/[\[\]※<>]/g, '').replace(/\s+/g, ' ').trim()] : b).map(b => b[0] === 'h' && HNAME[b[1]] ? ['h', HNAME[b[1]]] : b);
+}
+const HNAME = { 'Card Deck Design': '카드 모아 보기', 'Graphic Design': '로고와 글자', 'Character Design & 2D Illustrator': '캐릭터와 소품 그림', 'Character Design': '캐릭터 그림',
+  'Character Goods': '굿즈로 만들면', 'Story Pages': '동화책 속 장면', 'Characters': '등장인물', 'Five Trials': '다섯 번의 재판', 'World': '세계 구조', 'Webtoon': '웹툰 한 컷',
+  'Storyboard': '스토리보드', 'Poster': '포스터', 'Logo & Symbol': '로고와 점', 'Brand Book': '브랜드북', 'Process': '만드는 과정', 'Lighting': '조명 바꿔 보기', 'Exercises': '연습 모델링', 'Game': '게임 화면' };
+const ROWNAME = { YEAR: '만든 때', ROLE: '맡은 일', TOOLS: '쓴 프로그램', AWARD: '수상' };
+function noteHTML(N) {
+  const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
+  return `<section class="note">
+    <p class="nt-hi">${esc(N.hi)}</p>
+    <div class="nt-box"><h5><i>♪</i>어떤 작품이냐면요</h5><p>${esc(N.story)}</p></div>
+    <div class="nt-box"><h5><i>★</i>제가 한 일</h5><ul>${li(N.did)}</ul></div>
+    ${N.pts && N.pts.length ? `<div class="nt-box pts"><h5><i>✔</i>여기를 봐 주세요</h5><ul>${li(N.pts)}</ul></div>` : ''}
+  </section>`;
+}
+
 function projectView(id) {
   const p = PROJECTS[id];
   if (!p) return null;
@@ -339,7 +362,8 @@ function projectView(id) {
         ? `<video class="hero" src="${p.video}" poster="${p.poster ? img(p.poster) : ''}" controls playsinline preload="metadata"></video>`
         : p.heroes ? sliderHTML(p.heroes, p.heroRatio, p.heroBg, p.title)
         : p.hero ? `<img class="hero" src="${img(p.hero)}" alt="${esc(p.title)}">` : '';
-      const blocks = (p.body || []).map(([type, val, w, bg]) => {
+      const N = typeof NOTE !== 'undefined' && NOTE[id];
+      const blocks = (N ? noteHTML(N) : '') + (N ? mediaOnly(p.body || []) : (p.body || [])).map(([type, val, w, bg]) => {
         switch (type) {
           case 'h': return `<h4 class="h">${esc(val)}</h4>`;
           case 'sub': return `<p class="sub">${esc(val)}</p>`;
@@ -432,7 +456,7 @@ function projectView(id) {
       body.innerHTML = `
       <article class="proj">
         ${media}
-        ${rows.length > 1 ? `<dl class="summary">${rows.map(([k, v]) => `<div${k === 'AWARD' ? ' class="aw"' : ''}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+        ${rows.length > 1 ? `<dl class="summary">${rows.map(([k, v]) => `<div${k === 'AWARD' ? ' class="aw"' : ''}><dt>${ROWNAME[k] || k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
         <h3 class="headline">${esc(p.headline || '')}</h3>
         ${blocks}
         ${links ? `<div class="links">${links}</div>` : ''}
@@ -684,13 +708,25 @@ function bindSearch() {
 
 // 배경음악: 스피커를 누르면 재생 (브라우저가 자동 재생을 막음)
 function bindMusic() {
+  // 기본은 켜짐. 브라우저가 자동 재생을 막으면 첫 클릭·터치·키 입력 때 바로 시작
   const btn = $('.tb-sound');
   const audio = new Audio('audio/meadow.mp3');
-  audio.loop = true; audio.volume = 0.45; audio.preload = 'none';
+  audio.loop = true; audio.volume = 0.45; audio.preload = 'auto';
+  let want = true;
   const ui = on => { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? '배경음악 정지' : '배경음악 재생'); };
+  const tryPlay = () => { if (want && audio.paused) audio.play().catch(() => {}); };
+  audio.addEventListener('play', () => ui(true));
+  audio.addEventListener('pause', () => ui(false));
+  ui(true); tryPlay();
+  const kick = e => {
+    if (e.target.closest && e.target.closest('.tb-sound')) return;
+    tryPlay();
+    if (!audio.paused || !want) ['pointerdown', 'keydown', 'touchstart'].forEach(t => removeEventListener(t, kick, true));
+  };
+  ['pointerdown', 'keydown', 'touchstart'].forEach(t => addEventListener(t, kick, true));
   btn.addEventListener('click', () => {
-    if (audio.paused) audio.play().then(() => ui(true)).catch(() => ui(false));
-    else { audio.pause(); ui(false); }
+    if (audio.paused) { want = true; audio.play().catch(() => ui(false)); }
+    else { want = false; audio.pause(); }
   });
 }
 

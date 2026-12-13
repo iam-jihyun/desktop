@@ -125,6 +125,19 @@ function start() {
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.4, 32), new THREE.MeshBasicMaterial({ color: 0x1f3a08, transparent: true, opacity: 0.25 }));
   shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
 
+  // 놀랄 때 머리 위에 뜨는 느낌표
+  const bang = (() => {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+    const g = c.getContext('2d');
+    g.font = 'italic 900 112px Arial Black, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 12; g.strokeStyle = '#fff'; g.strokeText('!', 64, 68);
+    g.fillStyle = '#e8261c'; g.fillText('!', 64, 68);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false }));
+    sp.scale.set(1.1, 1.1, 1); sp.visible = false; sp.renderOrder = 5; scene.add(sp);
+    return sp;
+  })();
+
   /* ---------- 화면 크기에 맞추기 ---------- */
   let GROUND = -3, HOVER = 2.5, TOP = 6, RIGHT = 4, ROAM = 4;
   const resize = () => {
@@ -243,6 +256,7 @@ function start() {
     bulbs.forEach((b, i) => { b.visible = Math.floor(w * 6 + i) % 3 !== 0; });
     alien.rotation.y = Math.sin(w * 1.5) * 0.5;
     cow.visible = true; cow.scale.setScalar(COW_S);
+    bang.visible = false; pupils.forEach(p => p.scale.setScalar(1));
     shadow.visible = true;
     let cy = gy, shadowK = 1;
 
@@ -301,7 +315,16 @@ function start() {
       if (t < at.leave) {
         ufoAt(ux + RIGHT * (1 - k0), TOP + (HOVER - TOP) * k0);
         ufo.rotation.z = Math.sin(w * 2) * 0.06; ufo.rotation.x = 0.18 + Math.cos(w * 1.7) * 0.04;
-        headPitch = 0.6 * k0; headYaw = 0;
+        headYaw = 0; headPitch = 0;
+        // 빛이 켜지는 순간 흠칫! 펄쩍 뛰고 위를 올려다봄
+        if (t >= at.beamOn) {
+          const k = clamp((t - at.beamOn) / 0.45, 0, 1);
+          headPitch = 0.75;
+          if (k < 1) { bob = Math.sin(k * Math.PI) * 0.55; squash = -Math.sin(k * Math.PI) * 0.12; }
+          legSwing = k < 1 ? Math.sin(k * Math.PI) * 0.5 : 0;
+          if (t < at.lift + 0.4) { bang.visible = true; bang.position.set(st.x + 0.6, cy + 1.9 + Math.sin(w * 30) * 0.04, st.z); }
+          pupils.forEach(p => p.scale.setScalar(1.5));
+        }
         const on = ph(t, 'beamOn') * (1 - ph(t, 'beamOff'));
         if (on > 0) {
           beam.visible = true; beam.material.opacity = 0.45 * on + Math.sin(w * 20) * 0.04 * on;
