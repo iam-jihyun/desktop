@@ -526,9 +526,11 @@ function viewerView(it) {
 // 여러 장 슬라이드
 function sliderHTML(list, ratio, bg, alt) {
   if (list.length === 1) return `<img class="img" src="${img(list[0])}" alt="${esc(alt || '')}">`;
+  // 다른 작품 그림처럼 높이 560px 안으로 (세로로 긴 포스터가 너무 커지지 않게)
+  const [ra, rb] = String(ratio || '1 / 1.414').split('/').map(Number);
   return `
     <div class="hero-wrap">
-      <div class="hero-stage">
+      <div class="hero-stage" style="max-width:${Math.round(560 * ra / rb)}px;margin:0 auto">
         <div class="hero-slider" style="aspect-ratio:${ratio || '1 / 1.414'}${bg ? `;background:${bg}` : ''}">
           ${list.map((h, i) => `<img src="${img(h)}" alt="${esc(alt || '')} ${i + 1}" loading="${i ? 'lazy' : 'eager'}" style="transform:translateX(${i ? 100 : 0}%)">`).join('')}
         </div>

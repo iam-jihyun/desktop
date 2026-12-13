@@ -323,7 +323,7 @@ function start() {
           if (k < 1) { bob = Math.sin(k * Math.PI) * 0.55; squash = -Math.sin(k * Math.PI) * 0.12; }
           legSwing = k < 1 ? Math.sin(k * Math.PI) * 0.5 : 0;
           if (t < at.lift + 0.4) { bang.visible = true; bang.position.set(st.x + 0.6, cy + 1.9 + Math.sin(w * 30) * 0.04, st.z); }
-          pupils.forEach(p => p.scale.setScalar(0.4));   // 빛을 받으면 동공이 확 작아짐
+          pupils.forEach(p => p.scale.setScalar(0.62));   // 빛을 받으면 동공이 작아짐
         }
         const on = ph(t, 'beamOn') * (1 - ph(t, 'beamOff'));
         if (on > 0) {
