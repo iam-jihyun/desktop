@@ -208,7 +208,7 @@ const VIEWS = {
       body.innerHTML = `
       <div class="about">
         <div class="ab-hero">
-          <div class="ab-photo ab-me"><span class="me-mv"><img src="images/me-book-1.webp" alt="책을 머리에 쓴 프로필 그림"><img src="images/me-book-2.webp" alt=""></span></div>
+          <div class="ab-photo ab-me" role="button" tabindex="0" aria-label="프로필 그림 바꾸기" onclick="this.classList.toggle('flip')"><span class="me-mv"><img src="images/me-book-1.webp" alt="책을 머리에 쓴 프로필 그림"><img src="images/me-book-2.webp" alt=""></span></div>
           <div class="ab-hi">
             <h3 class="script">hi, i'm jihyun!</h3>
             <p class="ab-roles">DESIGNER · PLANNER · CREATOR</p>
