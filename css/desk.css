@@ -782,3 +782,58 @@ a.tb:hover, button.tb:hover, .tb[aria-expanded="true"] { background: rgba(255,25
 .hs-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 8px; }
 .hs-nav .hs-count { margin: 0; min-width: 44px; font-family: var(--xp); }
 .hs-nav .hs-btn, .win .hs-nav .hs-btn { position: static; transform: none; width: 30px; height: 24px; font-size: 11px; border-radius: 3px; box-shadow: none; }
+
+/* ---------- 창 안 글씨: 전부 옛날 굴림·돋움 ---------- */
+:root { --old: 'Gulim', '굴림', 'Dotum', '돋움', Tahoma, 'Pretendard Variable', sans-serif; }
+.win-body, .win .row b, .win .row > span, .win .bars li, .win .dots li, .win .aw-txt b, .win .aw-txt span, .win .f-name, .win .f-meta,
+.win .awards .sub, .win .archive .sub, .win .card h5, .win .links a, .win .links button, .win .m-row, .win .mail textarea, .win .ex-side button, .win .ex-path,
+.win .nt-box p, .win .nt-box li, .win .proj p, .win .ab-stats span { font-family: var(--old); }
+.win .row b { font-size: 13px; }
+.win .row > span { font-size: 12px; color: #777; }
+.win .card h5 { font-size: 12px; letter-spacing: .02em; color: #0b3fc4; }
+
+/* 이전/다음: 위 내용과 멀리, 칸은 넉넉하게 (진짜 게시판처럼) */
+.win .pager { margin-top: 72px; }
+.win .pager button { padding: 14px 16px; gap: 0; font-size: 13px; }
+.win .pager button span { width: 110px; padding-right: 16px; margin-right: 18px; border-right: 1px solid #c9d4ee; }
+.win .pager button b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Awards: 메달 달린 상장 목록 ---------- */
+.win .awards .sub, .win .archive .sub { font-size: 13px; color: #555; margin: 8px 0 22px 4px; }
+.win .aw-list { gap: 12px; }
+.win .aw { position: relative; grid-template-columns: 84px 1fr 70px; gap: 16px; padding: 10px 14px 10px 10px; background: #fff; border: 1px solid #c9cfdc; box-shadow: 2px 2px 0 rgba(0,0,0,.08); }
+.win .aw img, .win .aw .ph { width: 84px; height: 84px; object-fit: contain; background: #f4f4f4; padding: 3px; border: 1px solid #c8c8c8; }
+.win .aw-txt b { font-size: 15px; font-weight: 700; color: #1a3f9e; margin: 0 0 4px; }
+.win .aw-txt span { font-size: 12px; color: #777; }
+.win .aw-txt em { position: absolute; right: 14px; top: 50%; transform: translateY(-50%) rotate(-8deg); width: 62px; height: 62px; display: grid; place-items: center; text-align: center;
+  border-radius: 50%; border: 2px solid #8a8f98; background: radial-gradient(circle at 35% 30%, #fff, #dfe3ea 45%, #a9b0bc); color: #333; font-size: 11px; font-weight: 700; line-height: 1.1; padding: 0 6px; box-shadow: 1px 2px 3px rgba(0,0,0,.3); }
+.win .aw-txt em::after { content: ''; position: absolute; left: 50%; bottom: -12px; margin-left: -9px; border: 9px solid transparent; border-top-color: #2f63d8; border-bottom: 0; z-index: -1; }
+.win .aw.gold { background: linear-gradient(90deg, #fffbe6, #fff 70%); border: 1px solid #e0b43a; outline: 2px solid #fff3c2; outline-offset: -4px; }
+.win .aw.gold .aw-txt em { border-color: #b8860b; background: radial-gradient(circle at 35% 30%, #fffbe0, #ffd84a 45%, #d49a00); color: #5a3a00; }
+.win .aw.gold .aw-txt em::after { border-top-color: #e8261c; }
+.win .aw.silver .aw-txt em { border-color: #7d8594; background: radial-gradient(circle at 35% 30%, #fff, #e3e7ee 45%, #9aa3b2); }
+.win .aw.bronze .aw-txt em { border-color: #8a4f1c; background: radial-gradient(circle at 35% 30%, #ffe8d0, #e0a165 45%, #a8622a); color: #4a2600; }
+.win .aw.bronze .aw-txt em::after { border-top-color: #3fae2d; }
+.win .aw:hover, .win .aw.gold:hover { background: #eef3ff; border-color: #316ac5; }
+.win .aw:hover .aw-txt b { text-decoration: underline; }
+
+/* ---------- Archive: 2000년대 사진첩 ---------- */
+.win .ar-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 26px 20px; }
+.win .ar { align-items: center; gap: 4px; padding: 0; background: none !important; outline: none !important; }
+.win .ar .f-thumb { width: 100%; aspect-ratio: 1; background: #fff; padding: 8px 8px 8px; border: 1px solid #d2d2d2; box-shadow: 3px 3px 0 #e4e4e4, 3px 3px 0 1px #cfcfcf; margin-bottom: 8px; transition: transform .15s; }
+.win .ar .f-thumb img { object-fit: cover; transition: none; }
+.win .ar:nth-child(3n+1) .f-thumb { transform: rotate(-1.2deg); }
+.win .ar:nth-child(3n+3) .f-thumb { transform: rotate(1deg); }
+.win .ar:hover .f-thumb { transform: rotate(0) translateY(-3px); border-color: #316ac5; box-shadow: 3px 3px 0 #c1d2ee, 3px 3px 0 1px #316ac5; }
+.win .ar:hover .f-thumb img { transform: none; }
+.win .ar .f-thumb em { left: auto; right: 4px; top: 4px; border-radius: 10px; background: #ff7ab8; color: #fff; border: 1px solid #fff; font-size: 10px; padding: 1px 7px; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.win .ar .f-name { font-size: 12px; font-weight: 700; text-align: center; color: #1a3f9e; }
+.win .ar:hover .f-name { text-decoration: underline; }
+.win .ar .f-meta { font-size: 11px; color: #888; text-align: center; }
+@media (max-width: 700px) {
+  .win .aw { grid-template-columns: 64px 1fr 54px; }
+  .win .aw img, .win .aw .ph { width: 64px; height: 64px; }
+  .win .aw-txt em { width: 50px; height: 50px; font-size: 10px; right: 10px; }
+  .win .ar-grid { grid-template-columns: repeat(2, 1fr); }
+  .win .pager button span { width: 84px; margin-right: 10px; padding-right: 10px; }
+}

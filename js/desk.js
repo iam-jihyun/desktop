@@ -270,9 +270,9 @@ const VIEWS = {
       body.innerHTML = `
       <div class="awards">
         <h3 class="script">my awards</h3>
-        <p class="sub">what i already did — 누르면 작품이 열려요</p>
+        <p class="sub">지금까지 받은 상이에요 ♪ 누르면 작품이 열려요</p>
         <div class="aw-list">${BIO.awards.map(a => `
-          <button type="button" class="aw ${a.prize === '최우수상' ? 'gold' : ''}" ${a.link && PROJECTS[a.link] ? `data-open="p:${a.link}"` : ''}>
+          <button type="button" class="aw ${a.prize === '최우수상' ? 'gold' : a.prize === '우수상' ? 'silver' : a.prize === '장려상' ? 'bronze' : ''}" ${a.link && PROJECTS[a.link] ? `data-open="p:${a.link}"` : ''}>
             ${a.link && PROJECTS[a.link] ? `<img src="${img(thumbOf(a.link))}" alt="" loading="lazy">` : '<span class="ph"></span>'}
             <span class="aw-txt"><em>${esc(a.prize)}</em><b>${esc(a.link && PROJECTS[a.link] ? PROJECTS[a.link].title : a.title)}</b><span>${esc(a.title)} · ${esc(a.year)}</span></span>
           </button>`).join('')}
@@ -288,10 +288,10 @@ const VIEWS = {
       body.innerHTML = `
       <div class="archive">
         <h3 class="script">little things</h3>
-        <p class="sub">작은 작업 모음 — 누르면 크게 넘겨 볼 수 있어요</p>
+        <p class="sub">작은 작업 모음 ♪ 누르면 크게 넘겨 볼 수 있어요</p>
         <div class="ar-grid">${items.map((it, i) => `
           <button type="button" class="ar" data-ar="${i}">
-            <span class="f-thumb"><img src="${img(it.thumb || it.images[0])}" alt="" loading="lazy">${it.images.length > 1 ? `<em>${it.images.length}장</em>` : ''}</span>
+            <span class="f-thumb"><img src="${img(it.thumb || it.images[0])}" alt="" loading="lazy">${it.images.length > 1 ? `<em>📷 ${it.images.length}</em>` : ''}</span>
             <span class="f-name">${esc(it.title)}</span><span class="f-meta">${esc(it.meta)}</span>
           </button>`).join('')}</div>
       </div>`;

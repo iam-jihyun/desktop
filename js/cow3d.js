@@ -227,7 +227,9 @@ function start() {
     if (!drag || e.pointerId !== drag.id) return;
     // 놓으면 고무줄처럼 띠요옹 (휙 던지면 살짝 돌기도 함)
     goo.tx = goo.ty = 0;
-    st.vx = clamp(drag.vx * 0.004, -0.12, 0.12);
+    // 늘어난 만큼 튕기면서 빙글 돌아감 (늘리기 + 돌리기 둘 다)
+    st.vx = clamp(goo.x * 0.05 + drag.vx * 0.004, -0.25, 0.25);
+    st.vy = clamp(-goo.y * 0.03, -0.12, 0.12);
     drag = null; desk.classList.remove('cow-drag');
     look(2.5);
   };
