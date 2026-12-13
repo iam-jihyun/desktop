@@ -52,7 +52,9 @@ function start() {
   const spin = new THREE.Group();     // 마우스로 돌리는 회전
   const cowBody = new THREE.Group();  // 걷는 방향
   spin.position.y = -0.2; cowBody.position.y = 0.2;
-  cow.add(spin); spin.add(cowBody);
+  // 잡아당기면 늘어나는 층: gooA(방향 돌림) > gooB(그 방향으로 늘림) > gooC(방향 되돌림)
+  const gooA = new THREE.Group(), gooB = new THREE.Group(), gooC = new THREE.Group();
+  cow.add(gooA); gooA.add(gooB); gooB.add(gooC); gooC.add(spin); spin.add(cowBody);
   cowBody.add(ball(1, M.hide, 1.45, 1.05, 1.0));
   const belly = ball(0.9, M.white, 1.2, 0.8, 0.85); belly.position.set(0, -0.3, 0); cowBody.add(belly);
 
@@ -197,8 +199,12 @@ function start() {
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
       if (Math.abs(dx) + Math.abs(dy) > 0) drag.moved = true;
-      st.vx = dx * 0.012; st.vy = dy * 0.012;
-      turn(st.vx, st.vy);
+      drag.vx = dx; drag.vy = dy;
+      // 잡은 곳에서 손가락까지 = 늘어나는 길이 (젖소 크기 기준)
+      const hit = planeAt(cow.position.z);
+      goo.tx = (hit.x - drag.gx) / COW_S; goo.ty = (hit.y - drag.gy) / COW_S;
+      const L = Math.hypot(goo.tx, goo.ty), MAX = 3.2;
+      if (L > MAX) { goo.tx *= MAX / L; goo.ty *= MAX / L; }
       return;
     }
     if (blocked(e)) { desk.classList.remove('cow-hover'); return; }
@@ -210,7 +216,8 @@ function start() {
     if (blocked(e) || e.button) return;
     setNdc(e);
     if (!hitCow()) return;
-    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+    const g = planeAt(cow.position.z);
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, gx: g.x, gy: g.y, vx: 0, vy: 0 };
     st.mode = 'drag'; st.vx = st.vy = 0;
     desk.classList.add('cow-drag');
     try { desk.setPointerCapture(e.pointerId); } catch (_) {}
@@ -218,12 +225,22 @@ function start() {
   });
   const endDrag = e => {
     if (!drag || e.pointerId !== drag.id) return;
+    // 놓으면 고무줄처럼 띠요옹 (휙 던지면 살짝 돌기도 함)
+    goo.tx = goo.ty = 0;
+    st.vx = clamp(drag.vx * 0.004, -0.12, 0.12);
     drag = null; desk.classList.remove('cow-drag');
     look(2.5);
   };
   desk.addEventListener('pointerup', endDrag);
   desk.addEventListener('pointercancel', endDrag);
 
+  const goo = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 };
+  // 확인용: 젖소가 화면 어디 있는지 (px)
+  window.cowAt = () => { const v = cow.position.clone().project(camera), r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
+  const planeAt = z => {
+    const t = (z - ray.ray.origin.z) / ray.ray.direction.z;
+    return ray.ray.origin.clone().addScaledVector(ray.ray.direction, t);
+  };
   const qa = new THREE.Quaternion(), ax = new THREE.Vector3();
   function turn(dx, dy) {
     qa.setFromAxisAngle(ax.set(0, 1, 0), dx); spin.quaternion.premultiply(qa);
@@ -360,6 +377,18 @@ function start() {
         squash = Math.sin(k * Math.PI * 3) * (1 - k) * 0.25;
       }
       if (t >= AB) { st.mode = 'look'; st.lookUntil = w + 2; st.ufoIn = 22 + Math.random() * 14; st.landX = undefined; }
+    }
+
+    // 늘어남: 잡고 있으면 손 쪽으로 따라가고, 놓으면 스프링처럼 출렁이며 돌아옴
+    {
+      const k = drag ? 60 : 90, c = drag ? 14 : 5;
+      goo.vx += ((goo.tx - goo.x) * k - goo.vx * c) * dt; goo.vy += ((goo.ty - goo.y) * k - goo.vy * c) * dt;
+      goo.x += goo.vx * dt; goo.y += goo.vy * dt;
+      const L = Math.hypot(goo.x, goo.y), ang = Math.atan2(goo.y, goo.x);
+      const sx = 1 + L * 0.45, thin = 1 / Math.sqrt(sx);
+      gooA.rotation.z = ang; gooC.rotation.z = -ang;
+      gooB.scale.set(sx, thin, thin);
+      gooA.position.set(goo.x * 0.5, goo.y * 0.5, 0);
     }
 
     // 적용

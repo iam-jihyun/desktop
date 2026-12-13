@@ -534,10 +534,12 @@ function sliderHTML(list, ratio, bg, alt) {
         <div class="hero-slider" style="aspect-ratio:${ratio || '1 / 1.414'}${bg ? `;background:${bg}` : ''}">
           ${list.map((h, i) => `<img src="${img(h)}" alt="${esc(alt || '')} ${i + 1}" loading="${i ? 'lazy' : 'eager'}" style="transform:translateX(${i ? 100 : 0}%)">`).join('')}
         </div>
-        <button type="button" class="hs-btn prev" aria-label="이전 이미지">‹</button>
-        <button type="button" class="hs-btn next" aria-label="다음 이미지">›</button>
       </div>
-      <p class="hs-count">1 / ${list.length}</p>
+      <div class="hs-nav">
+        <button type="button" class="hs-btn prev" aria-label="이전 이미지">◀</button>
+        <p class="hs-count">1 / ${list.length}</p>
+        <button type="button" class="hs-btn next" aria-label="다음 이미지">▶</button>
+      </div>
     </div>`;
 }
 function bindSlider(wrap) {

@@ -962,7 +962,7 @@ const PROJECTS = {
 
   diinye: {
     cat: 'awards', title: '디인예 — 브랜드 아이덴티티',
-    heroes: ['diinye-poster.png', 'diinye-book-01.png', 'diinye-guide-01.png'],
+    hero: 'diinye-poster.png',
     headline: "2026-2 제 19회 디지털인문예술전공 프로젝트 전시회 '최우수상'",
     body: [
       ['sub', '[ Project ]'],
