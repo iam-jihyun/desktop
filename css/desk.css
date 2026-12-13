@@ -837,3 +837,14 @@ a.tb:hover, button.tb:hover, .tb[aria-expanded="true"] { background: rgba(255,25
   .win .ar-grid { grid-template-columns: repeat(2, 1fr); }
   .win .pager button span { width: 84px; margin-right: 10px; padding-right: 10px; }
 }
+
+/* About 프로필: 책 쓴 아이 — 두 장이 번갈아 바뀌며 살랑살랑 */
+.win .ab-me { background: #fff; }
+.win .ab-me .me-mv { position: relative; display: block; aspect-ratio: 960 / 1240; background: #fff; overflow: hidden; animation: meSway 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+.win .ab-me .me-mv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.win .ab-me .me-mv img + img { opacity: 0; animation: meSwap 3.2s steps(1) infinite; }
+.win .ab-me:hover .me-mv { animation-duration: 1s; }
+.win .ab-me:hover .me-mv img + img { animation-duration: 1s; }
+@keyframes meSway { 0%, 100% { transform: rotate(-2deg) translateY(0); } 50% { transform: rotate(2deg) translateY(-4px); } }
+@keyframes meSwap { 0%, 45% { opacity: 0; } 50%, 95% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .win .ab-me .me-mv, .win .ab-me .me-mv img + img { animation: none; } }

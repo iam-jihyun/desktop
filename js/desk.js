@@ -208,7 +208,7 @@ const VIEWS = {
       body.innerHTML = `
       <div class="about">
         <div class="ab-hero">
-          <div class="ab-photo"><img src="${img(BIO.poster)}" alt="흐르는 경계, DAH 포스터"></div>
+          <div class="ab-photo ab-me"><span class="me-mv"><img src="images/me-book-1.webp" alt="책을 머리에 쓴 프로필 그림"><img src="images/me-book-2.webp" alt=""></span></div>
           <div class="ab-hi">
             <h3 class="script">hi, i'm jihyun!</h3>
             <p class="ab-roles">DESIGNER · PLANNER · CREATOR</p>
