@@ -581,3 +581,106 @@ a.tb:hover, button.tb:hover, .tb[aria-expanded="true"] { background: rgba(255,25
   .win-bar { height: 38px; border-radius: 0; margin: 0; }
   .win-btns button { width: 28px; height: 28px; }
 }
+
+/* 3D 장면은 화면 전체에 그려서 UFO·젖소가 화면 끝 밖으로 나가게 (중간에 잘리지 않게) */
+.desk .desk-cow3d { left: 0; top: 0; bottom: auto; width: 100%; height: calc(100% - var(--bar)); transform: none; animation: cowFade .8s ease .5s both; }
+@keyframes cowFade { from { opacity: 0; } }
+
+/* ---------- 바탕화면 제목: 옛날 워드아트 ---------- */
+.desk-title { font-family: 'Arial Black', 'Anton', Impact, sans-serif; font-weight: 900; font-style: italic; line-height: 1; filter: none;
+  transform: translate(-50%, -60%) perspective(700px) rotateY(-16deg) rotate(-5deg); }
+@keyframes deskTitle { from { opacity: 0; transform: translate(-50%, -50%) perspective(700px) rotateY(-16deg) rotate(-5deg) scale(.8); } }
+.desk-title span { position: relative; -webkit-text-stroke: 0; letter-spacing: -.01em; }
+.desk-title span::before { content: attr(data-t); position: absolute; inset: 0; z-index: -1; color: transparent; }
+/* Portfolio: 무지개 + 보라 그림자 입체 */
+.desk-title .t2 { font-size: clamp(64px, 10.5vw, 170px); text-align: center; padding: 0 .1em;
+  background: linear-gradient(90deg, #ff2a2a, #ff9a1a 18%, #ffe81a 34%, #3fd23a 52%, #1aa8ff 70%, #5a3cff 86%, #d43cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.desk-title .t2::before { padding: 0 .1em; text-shadow: 1px 1px 0 #3a1170, 2px 2px 0 #3a1170, 3px 3px 0 #3a1170, 4px 4px 0 #3a1170, 5px 5px 0 #3a1170, 6px 6px 0 #3a1170, 7px 7px 0 #3a1170, 8px 8px 0 #2a0b52, 9px 9px 0 #2a0b52, 10px 10px 0 #2a0b52, 14px 16px 14px rgba(0,0,0,.35); }
+/* jihyun's: 파랑→하양 그라데이션 + 남색 테두리 */
+.desk-title .t1 { font-size: clamp(30px, 4.2vw, 66px); padding-left: 6%; margin: 0 0 .05em; text-align: left;
+  background: linear-gradient(#ffffff, #9fd0ff 45%, #2a6fe0 55%, #bfe2ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.desk-title .t1::before { padding-left: 6%; -webkit-text-stroke: .08em #0b2f86; text-shadow: 3px 3px 0 #0b2f86, 5px 5px 4px rgba(0,0,0,.35); }
+/* 2026: 금색 크롬 */
+.desk-title .t3 { font-size: clamp(40px, 5.6vw, 92px); margin: .02em 0 0; padding-right: 4%; text-align: right; color: transparent;
+  background: linear-gradient(#fff8c4, #ffd23a 40%, #b77806 52%, #ffe27a 75%, #a66a00); -webkit-background-clip: text; background-clip: text; }
+.desk-title .t3::before { padding-right: 4%; -webkit-text-stroke: .06em #5a3a00; text-shadow: 2px 2px 0 #5a3a00, 4px 4px 0 #5a3a00, 6px 6px 5px rgba(0,0,0,.35); }
+@media (max-width: 700px) {
+  .desk-title .t2 { font-size: 15vw; }
+  .desk-title .t1 { font-size: 7.5vw; }
+  .desk-title .t3 { font-size: 9vw; margin-right: 0; }
+  .desk-title .t2::before { text-shadow: 1px 1px 0 #3a1170, 2px 2px 0 #3a1170, 3px 3px 0 #3a1170, 4px 4px 0 #3a1170, 5px 5px 0 #2a0b52, 8px 9px 8px rgba(0,0,0,.35); }
+}
+
+/* ---------- 창 안: 옛날 윈도우 ---------- */
+.win-body { --xpface: #ece9d8; --xpline: #aca899; font-family: var(--xp), var(--sans); }
+.win .script { font-family: var(--xpt); font-style: italic; font-weight: 700; -webkit-text-stroke: 0; color: #0b3fc4; text-shadow: 1px 1px 0 #fff, 2px 2px 0 #9db9eb; letter-spacing: -.01em; }
+/* 3D 버튼 */
+.win .links a, .win .links button, .win .send, .win .s-endbtns button, .win .chips button, .win .ab-stats span, .win .dots li {
+  border-radius: 3px; background: linear-gradient(#fff, #ece9d8 85%, #d6d0bd); color: #000; border: 1px solid #003c74; box-shadow: inset -1px -1px 0 #c3bfae, inset 1px 1px 0 #fff; font-weight: 400; }
+.win .links a:hover, .win .links button:hover, .win .send:hover, .win .s-endbtns button:hover, .win .chips button:hover { background: linear-gradient(#fff, #fde9b0); box-shadow: inset 0 0 0 2px #f5b33c; color: #000; border-color: #003c74; }
+.win .ab-stats b { color: #0b3fc4; }
+/* 카드 = 회색 그룹 상자 */
+.win .card { border-radius: 4px; background: #f5f4ea !important; border: 1px solid #d0d0bf; box-shadow: inset 1px 1px 0 #fff; }
+.win .card h4 { font-size: 26px; color: #0b3fc4 !important; border-bottom: 2px solid #f3913c; padding-bottom: 6px; }
+.win .bars i { border-radius: 0; height: 13px; background: #fff; border: 1px solid #7f9db9; }
+.win .bars i::after { border-radius: 0; background: repeating-linear-gradient(90deg, #3fbf2a 0 7px, transparent 7px 9px); }
+.win .bars b { color: #000; }
+.win .award-row em, .win .aw-txt em, .win .f-thumb em, .win .cs-tag em { border-radius: 2px; background: #ffffe1; color: #000; border: 1px solid #000; font-weight: 700; }
+.win .award-row.gold em, .win .aw.gold .aw-txt em, .win .f-thumb em { background: linear-gradient(#fff4a8, #ffd23a); }
+.win .ab-photo { transform: none; border: 1px solid #888; box-shadow: 3px 3px 0 rgba(0,0,0,.25); }
+.win .ab-photo::after { font-family: var(--xpt); font-style: italic; font-size: 13px; color: #333; }
+/* 탐색기: 왼쪽 파란 작업 창 */
+.win .ex-side { background: linear-gradient(#7ba2e7, #6375d6); border-right: 0; padding: 12px; gap: 0; }
+.win .ex-side::before { content: '파일 및 폴더 작업'; display: block; padding: 6px 10px; margin-bottom: 0; font-weight: 700; font-size: 12px; color: #215dc6; background: linear-gradient(90deg, #fff, #c6d3f7); border-radius: 4px 4px 0 0; }
+.win .ex-side button { background: #d6dff7; border-radius: 0; font-size: 12px; font-weight: 400; color: #215dc6; padding: 6px 10px; }
+.win .ex-side button:hover { background: #d6dff7; text-decoration: underline; color: #428eff; }
+.win .ex-side button.on { background: #d6dff7; color: #000; font-weight: 700; }
+.win .ex-side button:last-child { border-radius: 0 0 4px 4px; }
+.win .ex-path { background: #fff; border-bottom: 1px solid #aca899; font-size: 12px; padding: 6px 12px; }
+.win .ex-path::before { content: '주소'; color: #555; margin-right: 4px; }
+.win .ex-grid { gap: 14px 12px; }
+.win .file, .win .ar { border-radius: 0; }
+.win .file:hover, .win .ar:hover, .win .file:focus-visible { background: #c1d2ee; outline: 1px solid #316ac5; }
+.win .f-thumb { border-radius: 0; border: 1px solid #aca899; }
+.win .f-name { font-size: 12px; font-weight: 400; }
+.win .f-meta { font-size: 11px; }
+/* 수상 목록 */
+.win .aw { border-radius: 0; background: #fff; border: 1px solid #d0d0bf; }
+.win .aw:hover { background: #c1d2ee; }
+.win .aw.gold { background: #fffbe0; }
+.win .aw img, .win .aw .ph { border-radius: 0; border: 1px solid #aca899; }
+/* 메일 */
+.win .m-row { border-bottom: 1px solid #d0d0bf; font-size: 13px; }
+.win .m-row input, .win .mail textarea { border: 1px solid #7f9db9; background: #fff; padding: 3px 6px; }
+.win .mail textarea { margin-top: 10px; }
+.win-contact .win-body { background: #ece9d8; }
+/* 사진 보기 / 작품 */
+.win .v-btn, .win .hs-btn { border-radius: 3px; background: linear-gradient(#fff, #ece9d8); color: #000; border: 1px solid #003c74; }
+.win .summary div { border-radius: 2px; background: #f5f4ea; border: 1px solid #d0d0bf; }
+.win .summary div.aw { background: #ffffe1; }
+.win .summary dt { color: #0b3fc4; }
+/* 슬라이드: 옛날 색 */
+.win .t-blue { background: linear-gradient(#3b7cf0, #1f55cc); }
+.win .t-yellow { background: #ffffe1; }
+.win .t-lime { background: linear-gradient(#e3f5c6, #c6e79a); }
+.win .t-white { background: #ece9d8; }
+.win .s-en { font-family: var(--xpt); font-style: italic; font-weight: 700; -webkit-text-stroke: 0; text-shadow: 2px 2px 0 rgba(0,0,0,.18); }
+.win .sticker { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff7b0, #ffd23a 50%, #e2a000); border: 2px solid #7a5500; font-family: var(--xpt); }
+.win .polaroid { transform: none; border: 1px solid #888; box-shadow: 4px 4px 0 rgba(0,0,0,.3); }
+.win .frame img { border-radius: 0; box-shadow: 4px 4px 0 rgba(0,0,0,.25); }
+.win .did-cards li, .win .swatches span { border-radius: 3px; border: 1px solid #aca899; box-shadow: 2px 2px 0 rgba(0,0,0,.15); }
+.win .swatches i { border-radius: 0; }
+.win .s-meta div { border-radius: 2px; background: #fff; border: 1px solid #aca899; }
+.win .dk-arrow { border-radius: 3px; width: 38px; height: 38px; font-size: 22px; background: linear-gradient(#fff, #ece9d8); border: 1px solid #003c74; box-shadow: none; }
+.win .dk-arrow:hover { background: linear-gradient(#fff, #fde9b0); }
+.win .dk-bar { background: #ece9d8; border-top: 1px solid #aca899; }
+.win .dk-bar button { border-radius: 2px; background: linear-gradient(#fff, #ece9d8); border: 1px solid #7f9db9; color: #000; font-weight: 400; }
+.win .dk-bar button.on { background: #316ac5; color: #fff; border-color: #0b3f9e; }
+.win .dk-close { border-radius: 3px; background: radial-gradient(circle at 30% 25%, #f39478, #e2582f 60%, #c03c16); border: 1px solid #fff; }
+/* 스크롤바 */
+.win ::-webkit-scrollbar { width: 17px; height: 17px; }
+.win ::-webkit-scrollbar-track { background: #f4f3ee; }
+.win ::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #c8d6fb, #b6c9f7); border: 1px solid #fff; border-radius: 3px; box-shadow: inset 0 0 0 1px #9cb2e8; }
+.desk { touch-action: none; }
+.desk.cow-hover { cursor: grab; }
+.desk.cow-drag, .desk.cow-drag * { cursor: grabbing !important; }

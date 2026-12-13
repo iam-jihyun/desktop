@@ -67,11 +67,11 @@ const ICON = {
   menu: '<svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
   search: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
   mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-  folder: '<svg viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h6l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="currentColor"/></svg>',
-  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19M4.5 7h15M4.5 17h15" stroke="#5a7d3a" stroke-width="1.4"/></svg>',
-  wifi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor"/></svg>',
-  sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg>',
-  battery: '<svg viewBox="0 0 30 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="2" width="25" height="12" rx="2.5"/><path d="M28 6v4" stroke-linecap="round"/><rect x="3.5" y="4.5" width="9" height="7" rx="1" fill="currentColor" stroke="none"/></svg>',
+  folder: '<svg viewBox="0 0 24 24"><path d="M2 6a1.5 1.5 0 0 1 1.5-1.5h6l2 2h9A1.5 1.5 0 0 1 22 8v11a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 19z" fill="#e0a526" stroke="#9a6a0a" stroke-width=".8"/><path d="M1.5 10.5A1.2 1.2 0 0 1 2.7 9.3h18.6a1.2 1.2 0 0 1 1.2 1.3l-1 8.6a1.4 1.4 0 0 1-1.4 1.3H3.9a1.4 1.4 0 0 1-1.4-1.3z" fill="#ffd862" stroke="#b47c10" stroke-width=".8"/><path d="M3 10.6h18" stroke="#fff6c8" stroke-width="1.2"/></svg>',
+  globe: '<svg viewBox="0 0 24 24"><defs><radialGradient id="glb" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#bfe6ff"/><stop offset=".5" stop-color="#2f8ee8"/><stop offset="1" stop-color="#0b3f9e"/></radialGradient></defs><circle cx="12" cy="12" r="10" fill="url(#glb)" stroke="#0a3580" stroke-width=".8"/><path d="M6.5 6.5c2 .2 3 1.4 2.4 2.7-.5 1.1-2.2.8-2.4 2.2-.2 1.3 1.4 1.8 1.2 3.4-.1 1-1 1.6-1.8 1.6C4.6 15 3.6 12 4.2 9.6c.4-1.6 1.2-2.6 2.3-3.1zM13.5 4.3c1.6.3 2.2 1.3 1.6 2.2-.6.8-.1 1.6 1 1.8 1.4.2 2.2 1.3 1.6 2.7-.6 1.5-2.2 1.2-2.7 2.6-.4 1.2.6 2.3-.2 3.6-.7 1.1-2 1-2.3-.3-.4-1.6.4-2.8-.6-3.7-1-.9-2.4-.4-2.6-1.8-.2-1.2 1.2-1.8 1.6-3 .5-1.4.3-2.6 2.6-2.1z" fill="#4fc43a" stroke="#1f7a14" stroke-width=".5"/><ellipse cx="9" cy="7" rx="4" ry="2.2" fill="#fff" opacity=".35"/></svg>',
+  wifi: '<svg viewBox="0 0 24 24"><rect x="1.5" y="3" width="11" height="8.5" fill="#d8e4f8" stroke="#33415c"/><rect x="3" y="4.5" width="8" height="5.5" fill="#2b6fe0"/><rect x="11.5" y="10" width="11" height="8.5" fill="#d8e4f8" stroke="#33415c"/><rect x="13" y="11.5" width="8" height="5.5" fill="#2b6fe0"/><path d="M5 11.5v3M3 14.5h4M15 18.5v2.5M13 21h4" stroke="#33415c" stroke-width="1.4"/></svg>',
+  sound: '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#f2c94c" stroke="#6b5310" stroke-width="1.2" stroke-linejoin="round"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" stroke="#fff" stroke-width="1.8"/><path class="x" d="M15.5 9l5 6M20.5 9l-5 6" stroke="#e8381c" stroke-width="2.6"/></svg>',
+  battery: '<svg viewBox="0 0 30 16"><rect x="1" y="2" width="25" height="12" rx="1" fill="#e9eef6" stroke="#33415c" stroke-width="1.2"/><rect x="26" y="5.5" width="2.5" height="5" fill="#33415c"/><rect x="3" y="4" width="13" height="8" fill="#3fbf2a"/></svg>',
   min: '<svg viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.6"/></svg>',
   max: '<svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
   close: '<svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.6"/></svg>',
@@ -575,7 +575,7 @@ function setStart(open) {
 
 function build() {
   $('#year').textContent = SITE.year;
-  $('#year2').textContent = SITE.year;
+  $('#year2').textContent = SITE.year; $('#year2').dataset.t = SITE.year;
 
   $('#icons').innerHTML = DESK.map((f, i) => `
     <button type="button" class="dfolder" data-open="${f.key}" style="left:14px;top:${46 + i * 96}px">
@@ -591,7 +591,7 @@ function build() {
   $('#taskbar').innerHTML = `
     <button class="tb tb-menu" type="button" aria-label="시작 메뉴" aria-expanded="false" aria-controls="start"><i class="st-ball" aria-hidden="true"></i><span>start</span></button>
     <label class="tb-search">${ICON.search}<input type="search" placeholder="작품 검색" aria-label="작품 검색" autocomplete="off">${ICON.mic}</label>
-    <button class="tb tb-pin" type="button" data-open="projects" aria-label="Projects 열기">${ICON.folder}</button>
+    <button class="tb tb-pin" type="button" data-open="projects" aria-label="Projects 열기">${folderSVG()}</button>
     <a class="tb tb-pin" href="${SITE.instagram}" target="_blank" rel="noopener" aria-label="인스타그램">${ICON.globe}</a>
     <div class="tasks" id="tasks"></div>
     <span class="tb-right">

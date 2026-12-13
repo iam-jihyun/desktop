@@ -1,6 +1,7 @@
 // 일부러 조금 촌스러운 3D 젖소 (2000년대 클립아트 렌더 느낌) + 젖소를 잡아가는 UFO
-// 순서: 풀밭에 서 있음 → UFO가 날아옴 → 빛을 쏴서 젖소를 빨아올림 → 날아감 → 젖소가 하늘에서 툭 떨어져 돌아옴 (반복)
-// 젖소를 누르면 바로 UFO가 옴.
+// 젖소는 풀밭을 돌아다니며 풀을 뜯음. 마우스를 움직이면 고개를 돌려 쳐다보고,
+// 젖소 위에 올리거나 누르면 멈춰서 우리를 봄. 끌면 이리저리 돌릴 수 있음.
+// 가끔 UFO가 와서 잡아가고, 조금 뒤 하늘에서 툭 떨어져 돌아옴.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const canvas = document.getElementById('cow3d');
@@ -48,8 +49,10 @@ function start() {
   };
 
   const cow = new THREE.Group();      // 위치·크기 담당
-  const cowBody = new THREE.Group();  // 기울기·회전 담당
-  cow.add(cowBody);
+  const spin = new THREE.Group();     // 마우스로 돌리는 회전
+  const cowBody = new THREE.Group();  // 걷는 방향
+  spin.position.y = -0.2; cowBody.position.y = 0.2;
+  cow.add(spin); spin.add(cowBody);
   cowBody.add(ball(1, M.hide, 1.45, 1.05, 1.0));
   const belly = ball(0.9, M.white, 1.2, 0.8, 0.85); belly.position.set(0, -0.3, 0); cowBody.add(belly);
 
@@ -123,115 +126,229 @@ function start() {
   shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
 
   /* ---------- 화면 크기에 맞추기 ---------- */
-  let GROUND = -3, HOVER = 2.5, TOP = 6, RIGHT = 4;
+  let GROUND = -3, HOVER = 2.5, TOP = 6, RIGHT = 4, ROAM = 4;
   const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
     const halfH = Math.tan(THREE.MathUtils.degToRad(20)) * camera.position.z;
-    GROUND = -halfH + 0.6;          // 화면 아래쪽 풀밭
-    HOVER = halfH - 1.6;            // UFO가 멈추는 높이
-    TOP = halfH + 2.5;              // 화면 밖 위
-    RIGHT = halfH * camera.aspect + 3;
+    const halfW = halfH * camera.aspect;
+    GROUND = -halfH + 0.6;
+    HOVER = halfH - 1.6;
+    TOP = halfH + 2.5;
+    RIGHT = halfW + 3;
+    ROAM = Math.max(0.6, Math.min(halfW - 1.8, 7));
   };
   new ResizeObserver(resize).observe(canvas); resize();
 
-  /* ---------- 순서 ---------- */
-  const T = { idle: 6, arrive: 2, beamOn: 0.5, lift: 3, beamOff: 0.4, leave: 1.4, empty: 1.6, drop: 1.1, settle: 1 };
-  const order = Object.keys(T);
-  const LOOP = order.reduce((a, k) => a + T[k], 0);
-  const at = {}; order.reduce((a, k) => (at[k] = a, a + T[k]), 0);
-  const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
-  const clamp = x => Math.max(0, Math.min(1, x));
-  const ph = (t, k) => clamp((t - at[k]) / T[k]);
-
-  const COW_S = 0.78, LEG_H = 1.35;   // 몸통 중심 → 발굽 바닥 거리
+  const COW_S = 0.78, LEG_H = 1.35;
+  const standY = () => GROUND + LEG_H * COW_S;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let clock = 0, last = performance.now();
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const yawTo = (dx, dz) => Math.atan2(-dz, dx);   // 젖소 머리는 +x 방향
 
-  // 젖소를 누르면 바로 UFO 등장
-  document.getElementById('desk').addEventListener('click', e => {
-    if (e.target.closest('.win, .taskbar, .dfolder, .start, .results') || clock >= T.idle) return;
-    const p = cow.position.clone().project(camera), r = canvas.getBoundingClientRect();
-    const x = r.left + (p.x + 1) / 2 * r.width, y = r.top + (1 - p.y) / 2 * r.height;
-    if (Math.hypot(e.clientX - x, e.clientY - y) < r.width * 0.22) clock = T.idle - 0.01;
+  /* ---------- 상태 ---------- */
+  const st = {
+    mode: 'walk',           // walk · graze · look · drag · abduct
+    x: 0, z: 0, yaw: -0.5,  // 위치·몸 방향
+    tx: 0, tz: 0,           // 걸어갈 곳
+    timer: 2,               // 지금 행동 남은 시간
+    phase: 0,               // 걸음
+    lookUntil: 0, moveAt: -9,
+    ufoIn: 16,              // 다음 UFO까지
+    ab: 0,                  // 납치 진행 시간
+    vx: 0, vy: 0,           // 돌리기 관성
+  };
+  const pickTarget = () => { st.tx = (Math.random() * 2 - 1) * ROAM; st.tz = -2.5 + Math.random() * 3.5; };
+  pickTarget();
+
+  /* ---------- 마우스·터치 ---------- */
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), pWorld = new THREE.Vector3(0, 0, 6);
+  const desk = document.getElementById('desk');
+  const blocked = e => e.target.closest('.win, .taskbar, .dfolder, .start, .results');
+  const setNdc = e => {
+    const r = canvas.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    // 화면 앞쪽(z=5) 평면 위의 점 = 우리 눈 위치
+    const t = (5 - ray.ray.origin.z) / ray.ray.direction.z;
+    pWorld.copy(ray.ray.origin).addScaledVector(ray.ray.direction, t);
+  };
+  const hitCow = () => cow.visible && st.mode !== 'abduct' && ray.intersectObject(cow, true).length > 0;
+  let drag = null;
+  desk.addEventListener('pointermove', e => {
+    setNdc(e); st.moveAt = performance.now() / 1000;
+    if (drag) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+      if (Math.abs(dx) + Math.abs(dy) > 0) drag.moved = true;
+      st.vx = dx * 0.012; st.vy = dy * 0.012;
+      turn(st.vx, st.vy);
+      return;
+    }
+    if (blocked(e)) { desk.classList.remove('cow-hover'); return; }
+    const over = hitCow();
+    desk.classList.toggle('cow-hover', over);
+    if (over && st.mode !== 'drag') look(2);
   });
+  desk.addEventListener('pointerdown', e => {
+    if (blocked(e) || e.button) return;
+    setNdc(e);
+    if (!hitCow()) return;
+    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+    st.mode = 'drag'; st.vx = st.vy = 0;
+    desk.classList.add('cow-drag');
+    try { desk.setPointerCapture(e.pointerId); } catch (_) {}
+    e.preventDefault();
+  });
+  const endDrag = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null; desk.classList.remove('cow-drag');
+    look(2.5);
+  };
+  desk.addEventListener('pointerup', endDrag);
+  desk.addEventListener('pointercancel', endDrag);
+
+  const qa = new THREE.Quaternion(), ax = new THREE.Vector3();
+  function turn(dx, dy) {
+    qa.setFromAxisAngle(ax.set(0, 1, 0), dx); spin.quaternion.premultiply(qa);
+    qa.setFromAxisAngle(ax.set(1, 0, 0), dy); spin.quaternion.premultiply(qa);
+  }
+  function look(sec) {
+    if (st.mode === 'abduct' || st.mode === 'drag' && drag) return;
+    st.mode = 'look'; st.lookUntil = performance.now() / 1000 + sec;
+  }
+
+  /* ---------- UFO 순서 ---------- */
+  const T = { arrive: 2, beamOn: 0.5, lift: 3, beamOff: 0.4, leave: 1.4, empty: 1.8, drop: 1.1, settle: 1 };
+  const order = Object.keys(T);
+  const AB = order.reduce((a, k) => a + T[k], 0);
+  const at = {}; order.reduce((a, k) => (at[k] = a, a + T[k]), 0);
+  const ph = (t, k) => clamp((t - at[k]) / T[k], 0, 1);
+
+  const headWorld = new THREE.Vector3(), up = new THREE.Quaternion();
+  let last = performance.now();
 
   const loop = now => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (!still) clock = (clock + dt) % LOOP;
-    const t = still ? 1 : clock, w = now / 1000;
-    const standY = GROUND + LEG_H * COW_S;
+    const w = now / 1000;
+    const gy = standY();
+    let legSwing = 0, headYaw = 0, headPitch = Math.sin(w * 1.6) * 0.06 - 0.05;
+    let bob = 0, squash = 0;
 
-    // 기본: 서 있는 젖소
-    cow.visible = true;
-    cow.scale.setScalar(COW_S);
-    cow.position.set(0, standY, 0);
-    cowBody.rotation.set(0, -0.55, 0);
-    head.rotation.set(0, 0, Math.sin(w * 1.6) * 0.06 - 0.05);
-    tail.rotation.set(Math.sin(w * 2.2) * 0.3, 0, -0.2);
-    legs.forEach(l => l.rotation.set(0, 0, 0));
-    pupils.forEach(p => { p.position.y = 0.19; });
-    shadow.visible = true; shadow.position.set(0, GROUND + 0.02, 0); shadow.scale.set(1.3, 1, 0.7);
-    beam.material.opacity = 0; beam.visible = false;
-    ufo.visible = false;
-
-    const ufoAt = (x, y) => { ufo.visible = true; ufo.position.set(x, y, 0); };
-    const hoverWobble = () => { ufo.rotation.z = Math.sin(w * 2) * 0.06; ufo.rotation.x = 0.18 + Math.cos(w * 1.7) * 0.04; };
+    // UFO 기본값
+    ufo.visible = false; beam.visible = false; beam.material.opacity = 0;
     bulbs.forEach((b, i) => { b.visible = Math.floor(w * 6 + i) % 3 !== 0; });
     alien.rotation.y = Math.sin(w * 1.5) * 0.5;
+    cow.visible = true; cow.scale.setScalar(COW_S);
+    shadow.visible = true;
+    let cy = gy, shadowK = 1;
 
-    if (t >= at.arrive && t < at.leave) {
-      // 날아오기
-      const k = ease(ph(t, 'arrive'));
-      ufoAt(RIGHT * (1 - k), TOP + (HOVER - TOP) * k);
-      hoverWobble();
-      // 젖소가 위를 쳐다봄
-      head.rotation.z = 0.35 * k; pupils.forEach(p => { p.position.y = 0.19 + 0.05 * k; });
+    if (!still) {
+      if (st.mode !== 'abduct' && st.mode !== 'drag') {
+        st.ufoIn -= dt;
+        if (st.ufoIn <= 0) { st.mode = 'abduct'; st.ab = 0; spin.quaternion.identity(); }
+      }
+
+      if (st.mode === 'walk') {
+        const dx = st.tx - st.x, dz = st.tz - st.z, d = Math.hypot(dx, dz);
+        if (d < 0.15) { st.mode = 'graze'; st.timer = 2 + Math.random() * 3; }
+        else {
+          const want = yawTo(dx, dz);
+          st.yaw += wrap(want - st.yaw) * Math.min(1, dt * 3);
+          if (Math.abs(wrap(want - st.yaw)) < 0.6) {
+            const sp = 1.1 * dt;
+            st.x += Math.cos(st.yaw) * sp; st.z -= Math.sin(st.yaw) * sp;
+            st.phase += dt * 7;
+          }
+          legSwing = Math.sin(st.phase) * 0.45; bob = Math.abs(Math.sin(st.phase)) * 0.06;
+        }
+      } else if (st.mode === 'graze') {
+        st.timer -= dt; headPitch = -0.55 + Math.sin(w * 5) * 0.05;
+        if (st.timer <= 0) { pickTarget(); st.mode = 'walk'; }
+      } else if (st.mode === 'look') {
+        // 우리(카메라) 쪽으로 몸을 돌림
+        const want = yawTo(-st.x * 0.3, camera.position.z - st.z) + 0.55;
+        st.yaw += wrap(want - st.yaw) * Math.min(1, dt * 4);
+        if (w > st.lookUntil) { st.mode = 'walk'; pickTarget(); }
+      }
+
+      // 손을 뗀 뒤에도 조금 더 돌다가 천천히 바로 섬
+      if (!drag) {
+        if (Math.abs(st.vx) + Math.abs(st.vy) > 0.0005) { turn(st.vx, st.vy); st.vx *= 0.93; st.vy *= 0.93; }
+        else spin.quaternion.slerp(up, Math.min(1, dt * 2.5));
+      }
+
+      // 고개: 마우스(손가락) 쪽 쳐다보기
+      const tracking = st.mode === 'look' || st.mode === 'drag' || (w - st.moveAt < 2 && st.mode !== 'graze');
+      if (tracking && st.mode !== 'abduct') {
+        head.getWorldPosition(headWorld);
+        const dx = pWorld.x - headWorld.x, dy = pWorld.y - headWorld.y, dz = pWorld.z - headWorld.z;
+        const bodyYaw = st.yaw;
+        headYaw = clamp(wrap(yawTo(dx, dz) - bodyYaw), -1.1, 1.1);
+        headPitch = clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.5, 0.7);
+      }
     }
-    if (t >= at.beamOn && t < at.leave) {
-      const on = ph(t, 'beamOn') * (1 - ph(t, 'beamOff'));
-      beam.visible = true;
-      beam.material.opacity = 0.45 * on + Math.sin(w * 20) * 0.04 * on;
-      const topY = HOVER - 0.35, botY = GROUND;
-      beam.scale.set(1, topY - botY, 1); beam.position.set(0, (topY + botY) / 2, 0);
+
+    // 납치
+    if (st.mode === 'abduct') {
+      st.ab += dt;
+      const t = st.ab, k0 = ease(ph(t, 'arrive'));
+      const ux = st.x, uz = st.z;
+      const ufoAt = (x, y) => { ufo.visible = true; ufo.position.set(x, y, uz); };
+      if (t < at.leave) {
+        ufoAt(ux + RIGHT * (1 - k0), TOP + (HOVER - TOP) * k0);
+        ufo.rotation.z = Math.sin(w * 2) * 0.06; ufo.rotation.x = 0.18 + Math.cos(w * 1.7) * 0.04;
+        headPitch = 0.6 * k0; headYaw = 0;
+        const on = ph(t, 'beamOn') * (1 - ph(t, 'beamOff'));
+        if (on > 0) {
+          beam.visible = true; beam.material.opacity = 0.45 * on + Math.sin(w * 20) * 0.04 * on;
+          const topY = HOVER - 0.35, botY = GROUND;
+          beam.scale.set(1, topY - botY, 1); beam.position.set(ux, (topY + botY) / 2, uz);
+        }
+      }
+      if (t >= at.lift && t < at.beamOff) {
+        const k = ease(ph(t, 'lift'));
+        cy = gy + (HOVER - 0.4 - gy) * k;
+        cow.scale.setScalar(COW_S * (1 - 0.75 * k));
+        turn(0.08 * k, 0.03 * k);
+        legSwing = Math.sin(w * 14) * 0.5 * k;
+        shadowK = 1 - k;
+      }
+      if (t >= at.beamOff && t < at.drop) { cow.visible = false; shadow.visible = false; }
+      if (t >= at.leave && t < at.empty) {
+        const k = ph(t, 'leave') ** 2;
+        ufoAt(ux - RIGHT * 1.6 * k, HOVER + (TOP + 3 - HOVER) * k);
+        ufo.rotation.z = 0.4 * k; ufo.rotation.x = 0.18;
+      }
+      if (t >= at.empty && st.landX === undefined) { st.x = (Math.random() * 2 - 1) * ROAM * 0.8; st.z = -1 + Math.random() * 2; st.landX = 1; spin.quaternion.identity(); }
+      if (t >= at.drop && t < at.settle) {
+        const k = ph(t, 'drop');
+        cy = TOP + (gy - TOP) * k * k;
+        spin.quaternion.setFromAxisAngle(ax.set(0, 0, 1), (1 - k) * 2.5);
+        legSwing = Math.sin(w * 16) * 0.4 * (1 - k);
+        shadowK = k;
+      }
+      if (t >= at.settle) {
+        const k = ph(t, 'settle');
+        spin.quaternion.identity();
+        squash = Math.sin(k * Math.PI * 3) * (1 - k) * 0.25;
+      }
+      if (t >= AB) { st.mode = 'look'; st.lookUntil = w + 2; st.ufoIn = 22 + Math.random() * 14; st.landX = undefined; }
     }
-    if (t >= at.lift && t < at.beamOff + T.beamOff) {
-      // 빨려 올라감: 버둥거리며 빙글, 점점 작아짐
-      const k = ease(ph(t, 'lift'));
-      const topY = HOVER - 0.4;
-      cow.position.y = standY + (topY - standY) * k;
-      cow.scale.setScalar(COW_S * (1 - 0.75 * k));
-      cowBody.rotation.set(Math.sin(w * 3) * 0.3 * k, -0.55 + k * 4, 0.5 * k);
-      legs.forEach((l, i) => l.rotation.set(Math.sin(w * 14 + i) * 0.5 * k, 0, l.userData.sx * 0.5 * k));
-      head.rotation.z = 0.35;
-      shadow.scale.set(1.3 * (1 - k), 1, 0.7 * (1 - k));
-      if (ph(t, 'lift') >= 1) cow.visible = false;
-    }
-    if (t >= at.beamOff && t < at.empty) { cow.visible = false; shadow.visible = false; }
-    if (t >= at.leave && t < at.empty) {
-      // 휙 날아가기
-      const k = ph(t, 'leave') ** 2;
-      ufoAt(-RIGHT * 1.4 * k, HOVER + (TOP + 2 - HOVER) * k);
-      ufo.rotation.z = 0.4 * k; ufo.rotation.x = 0.18;
-    }
-    if (t >= at.empty && t < at.drop) { cow.visible = false; shadow.visible = false; }
-    if (t >= at.drop && t < at.settle) {
-      // 하늘에서 툭 떨어져 돌아옴
-      const k = ph(t, 'drop');
-      cow.position.y = TOP + (standY - TOP) * k * k;
-      cowBody.rotation.set(0, -0.55, (1 - k) * 2.5);
-      legs.forEach((l, i) => l.rotation.set(Math.sin(w * 16 + i) * 0.4 * (1 - k), 0, l.userData.sx * 0.4 * (1 - k)));
-      shadow.scale.set(1.3 * k, 1, 0.7 * k);
-    }
-    if (t >= at.settle) {
-      // 쿵! 납작했다가 원래대로
-      const k = ph(t, 'settle');
-      const sq = Math.sin(k * Math.PI * 3) * (1 - k) * 0.25;
-      cow.scale.set(COW_S * (1 + sq), COW_S * (1 - sq), COW_S * (1 + sq));
-      cow.position.y = standY - sq * 0.5;
-    }
+
+    // 적용
+    cow.position.set(st.x, cy + bob - squash * 0.5, st.z);
+    if (squash) cow.scale.set(COW_S * (1 + squash), COW_S * (1 - squash), COW_S * (1 + squash));
+    cowBody.rotation.set(0, st.yaw, 0);
+    head.rotation.y += (headYaw - head.rotation.y) * Math.min(1, dt * 8);
+    head.rotation.z += (headPitch - head.rotation.z) * Math.min(1, dt * 8);
+    tail.rotation.set(Math.sin(w * 2.2) * 0.3, 0, -0.2);
+    legs.forEach((l, i) => l.rotation.set(0, 0, (i === 0 || i === 3 ? 1 : -1) * legSwing));
+    shadow.position.set(st.x, GROUND + 0.02, st.z);
+    shadow.scale.set(1.3 * shadowK, 1, 0.7 * shadowK);
 
     renderer.render(scene, camera);
     requestAnimationFrame(loop);
