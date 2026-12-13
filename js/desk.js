@@ -343,9 +343,9 @@ function noteHTML(N) {
   const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
   return `<section class="note">
     <p class="nt-hi">${esc(N.hi)}</p>
-    <div class="nt-box"><h5><i>♪</i>어떤 작품이냐면요</h5><p>${esc(N.story)}</p></div>
-    <div class="nt-box"><h5><i>★</i>제가 한 일</h5><ul>${li(N.did)}</ul></div>
-    ${N.pts && N.pts.length ? `<div class="nt-box pts"><h5><i>✔</i>여기를 봐 주세요</h5><ul>${li(N.pts)}</ul></div>` : ''}
+    <div class="nt-box"><h5><i>♪</i>어떤 작품일까~?</h5><p>${esc(N.story)}</p></div>
+    <div class="nt-box"><h5><i>★</i>내가 한 일~</h5><ul>${li(N.did)}</ul></div>
+    ${N.pts && N.pts.length ? `<div class="nt-box pts"><h5><i>✔</i>여기를 봐 주세요~!</h5><ul>${li(N.pts)}</ul></div>` : ''}
   </section>`;
 }
 
