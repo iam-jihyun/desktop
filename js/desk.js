@@ -366,7 +366,9 @@ function projectView(id) {
     title: p.title, short: p.title, w: BRIEF_OK(id) ? 1180 : 900, h: BRIEF_OK(id) ? 760 : 680, kind: BRIEF_OK(id) ? 'case' : 'project',
     icon: `<img src="${img(thumbOf(id))}" alt="">`,
     render(body) {
-      const media = p.video
+      const media = p.loop
+        ? `<video class="hero hero-loop" src="${p.loop}" poster="${p.hero ? img(p.hero) : ''}" autoplay muted loop playsinline preload="auto"></video>`
+        : p.video
         ? `<video class="hero" src="${p.video}" poster="${p.poster ? img(p.poster) : ''}" controls playsinline preload="metadata"></video>`
         : p.heroes ? sliderHTML(p.heroes, p.heroRatio, p.heroBg, p.title)
         : p.hero ? `<img class="hero" src="${img(p.hero)}" alt="${esc(p.title)}">` : '';
@@ -614,7 +616,6 @@ const FEATURED = [['diinye', '디인예_브랜드.jpg'], ['dah', 'DAH_포스터.
 
 function showAd() {
   if (document.querySelector('.ad-pop')) return;
-  sessionStorage.setItem('adShown', '1');
   const id = 'diinye', p = PROJECTS[id]; if (!p) return;
   const el = document.createElement('section');
   el.className = 'ad-pop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '수상작 안내');
@@ -638,7 +639,7 @@ function build() {
   $('#year2').textContent = SITE.year; $('#year2').dataset.t = SITE.year;
 
   // About Me는 폴더 대신 프로필 그림 (마우스를 대면 책이 들썩)
-  const meIcon = `<span class="me-ic"><img class="me-face" src="images/me-book-1.webp" alt=""><img class="me-book" src="images/me-book-1.webp" alt=""></span>`;
+  const meIcon = `<span class="me-ic"><img class="me-a" src="images/me-book-1.webp" alt=""><img class="me-b" src="images/me-book-2.webp" alt=""></span>`;
   $('#icons').innerHTML = DESK.map((f, i) => `
     <button type="button" class="dfolder${f.key === 'about' ? ' is-me' : ''}" data-open="${f.key}" style="left:14px;top:${46 + i * 96}px">
       <span class="ic">${f.key === 'about' ? meIcon : f.key === 'contact' ? mailSVG() : folderSVG()}</span><span class="lb">${esc(f.label)}</span>
@@ -654,11 +655,11 @@ function build() {
   const bw3 = $('.desk-title .bw3');
   if (bw3) bw3.insertAdjacentHTML('beforeend', Array.from({ length: 34 }, (_, i) => {
     const star = i % 4 === 0, c = ['#fff6a8', '#ffd23a', '#ffffff', '#ffb3e6', '#bfe6ff'][i % 5];
-    return `<i class="glit${star ? ' st' : ''}" style="--x:${(Math.random() * 100).toFixed(1)}%;--y:${(Math.random() * 90 - 10).toFixed(1)}%;--s:${star ? 10 + Math.random() * 14 : 3 + Math.random() * 6}px;--c:${c};--d:${(1.8 + Math.random() * 1.1).toFixed(2)}s;--dx:${(Math.random() * 40 - 20).toFixed(0)}px">${star ? '✦' : ''}</i>`;
+    return `<i class="glit${star ? ' st' : ''}" style="--x:${(Math.random() * 30 - 25).toFixed(1)}%;--y:${(Math.random() * 100 - 5).toFixed(1)}%;--s:${star ? 10 + Math.random() * 14 : 3 + Math.random() * 6}px;--c:${c};--d:${(1.7 + Math.random() * 1.0).toFixed(2)}s;--dx:${(110 + Math.random() * 60).toFixed(0)}%;--dy:${(Math.random() * 40 - 20).toFixed(0)}px">${star ? '✦' : ''}</i>`;
   }).join(''));
 
   // 2000년대 광고 팝업 (한 번 닫으면 그 방문 동안은 다시 안 뜸)
-  if (!sessionStorage.getItem('adShown')) setTimeout(showAd, 4500);
+  setTimeout(showAd, 4500);
 
   $('#start').innerHTML = `
     <b>${esc(SITE.name)}</b>

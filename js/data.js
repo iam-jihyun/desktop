@@ -219,6 +219,7 @@ const PROJECTS = {
   'i-like': {
     cat: 'awards', title: 'I LIKE',
     hero: 'a7652d_2c850212cb134300b8f3803495a0685e~mv2.png',
+    loop: 'images/i-like-motion.mp4',
     headline: "2024-2 제 15회 디지털인문예술 기말프로젝트 전시회 '우수상'",
     body: [
       ['sub', '[ Project ]'],
