@@ -82,8 +82,12 @@ function start() {
     cowBody.add(leg); legs.push(leg);
   });
   const udder = ball(0.3, M.pink, 1.1, 0.8, 1.0); udder.position.set(-0.45, -0.88, 0); cowBody.add(udder);
+  // 젖은 작아서 누르기 어려우니 보이지 않는 큰 판정 공을 둠
+  const udderHit = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
+  udderHit.position.set(-0.45, -0.95, 0); cowBody.add(udderHit);
+  const teats = [];
   [[-0.1, 0.12], [-0.1, -0.12], [0.12, 0.12], [0.12, -0.12]].forEach(([dx, dz]) => {
-    const t = tube(0.04, 0.03, 0.18, M.pink); t.position.set(-0.45 + dx, -1.12, dz); cowBody.add(t);
+    const t = tube(0.04, 0.03, 0.18, M.pink); t.position.set(-0.45 + dx, -1.12, dz); cowBody.add(t); teats.push(t);
   });
   const tail = new THREE.Group(); tail.position.set(-1.4, 0.3, 0); cowBody.add(tail);
   const tl = tube(0.04, 0.03, 0.9, M.white); tl.position.y = -0.45; tail.add(tl);
@@ -216,6 +220,8 @@ function start() {
     if (blocked(e) || e.button) return;
     setNdc(e);
     if (!hitCow()) return;
+    // 젖을 누르면 우유가 쭉!
+    if (cow.visible && ray.intersectObjects([udderHit, udder, ...teats], false).length) { squirt(); look(2); e.preventDefault(); return; }
     const g = planeAt(cow.position.z);
     drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, gx: g.x, gy: g.y, vx: 0, vy: 0 };
     st.mode = 'drag'; st.vx = st.vy = 0;
@@ -237,7 +243,55 @@ function start() {
   desk.addEventListener('pointercancel', endDrag);
 
   const goo = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 };
+
+  /* ---------- 우유 ---------- */
+  const milkMat = new THREE.MeshPhongMaterial({ color: 0xffffff, emissive: 0x777777, shininess: 120, specular: 0xffffff });
+  const milkGeo = new THREE.SphereGeometry(0.11, 10, 8);
+  const drops = [], puddles = [];
+  const tw = new THREE.Vector3();
+  let milkFor = 0;
+  function squirt() {
+    milkFor = 0.9;                                   // 0.9초 동안 쭉쭉
+    udder.userData.squish = 1;
+  }
+  function spawnDrop() {
+    const t = teats[(Math.random() * teats.length) | 0];
+    t.getWorldPosition(tw);
+    const m = new THREE.Mesh(milkGeo, milkMat);
+    const k = COW_S * (0.7 + Math.random() * 0.6);
+    m.scale.setScalar(k); m.position.copy(tw);
+    m.userData = { vx: (Math.random() - 0.5) * 1.2, vy: -0.5 - Math.random() * 0.8, vz: 1.2 + Math.random() * 1.0, k };
+    scene.add(m); drops.push(m);
+  }
+  function milkTick(dt) {
+    if (milkFor > 0) { milkFor -= dt; for (let i = 0; i < 3; i++) spawnDrop(); }
+    const sq = udder.userData.squish || 0;
+    if (sq > 0) { udder.userData.squish = Math.max(0, sq - dt * 3); const q = udder.userData.squish * 0.25; udder.scale.set(1.1 * (1 + q), 0.8 * (1 - q), 1.0 * (1 + q)); }
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i], u = d.userData;
+      u.vy -= 9.8 * dt;
+      d.position.x += u.vx * dt; d.position.y += u.vy * dt; d.position.z += u.vz * dt;
+      d.scale.set(u.k * 0.8, u.k * 1.4, u.k * 0.8);
+      if (d.position.y <= GROUND + 0.03) {
+        scene.remove(d); drops.splice(i, 1);
+        if (puddles.length < 40) {
+          const p = new THREE.Mesh(milkGeo, milkMat);
+          p.position.set(d.position.x, GROUND + 0.02, d.position.z);
+          p.userData = { life: 2.2, k: u.k * (1.2 + Math.random()) };
+          p.scale.set(p.userData.k * 1.6, p.userData.k * 0.12, p.userData.k * 1.6);
+          scene.add(p); puddles.push(p);
+        }
+      }
+    }
+    for (let i = puddles.length - 1; i >= 0; i--) {
+      const p = puddles[i]; p.userData.life -= dt;
+      if (p.userData.life <= 0) { scene.remove(p); puddles.splice(i, 1); continue; }
+      const f = Math.min(1, p.userData.life / 0.6), k = p.userData.k;
+      p.scale.set(k * 1.6 * (2 - f), k * 0.12 * f, k * 1.6 * (2 - f));
+    }
+  }
   // 확인용: 젖소가 화면 어디 있는지 (px)
+  window.cowUdderAt = () => { const v = new THREE.Vector3(); udder.getWorldPosition(v); v.project(camera); const r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
   window.cowAt = () => { const v = cow.position.clone().project(camera), r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
   const planeAt = z => {
     const t = (z - ray.ray.origin.z) / ray.ray.direction.z;
@@ -404,6 +458,7 @@ function start() {
     shadow.position.set(st.x, GROUND + 0.02, st.z);
     shadow.scale.set(1.3 * shadowK, 1, 0.7 * shadowK);
 
+    milkTick(dt);
     renderer.render(scene, camera);
     requestAnimationFrame(loop);
   };
