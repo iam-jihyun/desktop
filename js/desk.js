@@ -624,6 +624,7 @@ function showAd() {
     <div class="ad-body">
       <p class="ad-blink">♥ 최우수상 수상작 ♥</p>
       <img src="${img(thumbOf(id))}" alt="">
+      <p class="ad-new"><b>NEW!</b> 따끈따끈한 신작 등장</p>
       <p class="ad-t">${esc(p.title)}</p>
       <button type="button" class="ad-go">★ 보러 가기 ★</button>
     </div>`;
@@ -647,7 +648,7 @@ function build() {
 
   // 대표작: 바탕화면에 사진 파일처럼
   $('#desk').insertAdjacentHTML('beforeend', `<div class="dfiles">${FEATURED.filter(([id]) => PROJECTS[id]).map(([id, name], i) => `
-    <button type="button" class="dfile" data-open="p:${id}" style="--r:${[-4, 3, -2, 5][i % 4]}deg">
+    <button type="button" class="dfile" data-open="p:${id}" >
       <span class="df-pic"><img src="${img(thumbOf(id))}" alt=""></span><span class="lb">${esc(name)}</span>
     </button>`).join('')}</div>`);
 
