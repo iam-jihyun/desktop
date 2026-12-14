@@ -614,25 +614,31 @@ function setStart(open) {
 
 const FEATURED = [['diinye', '디인예_브랜드.jpg'], ['dah', 'DAH_포스터.jpg'], ['geumsaek', '금색서정.jpg'], ['i-like', 'I_LIKE.mp4']];
 
-function showAd() {
-  if (document.querySelector('.ad-pop')) return;
-  const id = 'diinye', p = PROJECTS[id]; if (!p) return;
+// 2000년대 광고 팝업들: 들어올 때마다 하나씩 뜸
+const ADS = [
+  { id: 'diinye', head: '★ 축하합니다!! ★', blink: '♥ 최우수상 수상작 ♥', tag: 'NEW!', sub: '따끈따끈한 신작 등장', go: '★ 보러 가기 ★' },
+  { id: 'psyche', head: '♬ 무료 폰트 배포중 ♬', blink: '★ 쾨니히 폰트 ★', tag: 'FREE!', sub: '필기체 · 인쇄체 2종', go: '▼ 폰트 다운받기 ▼', href: 'https://ixoxiartison.wixsite.com/koenig-typeface-kr', theme: 'blue' },
+];
+function showAd(n = 0) {
+  const a = ADS[n], p = a && PROJECTS[a.id]; if (!p) return;
   const el = document.createElement('section');
-  el.className = 'ad-pop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '수상작 안내');
+  el.className = `ad-pop ad-${n}${a.theme ? ` ad-${a.theme}` : ''}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', a.head);
   el.innerHTML = `
-    <header><span>★ 축하합니다!! ★</span><button type="button" class="ad-x" aria-label="닫기">${ICON.close}</button></header>
+    <header><span>${esc(a.head)}</span><button type="button" class="ad-x" aria-label="닫기">${ICON.close}</button></header>
     <div class="ad-body">
-      <p class="ad-blink">♥ 최우수상 수상작 ♥</p>
-      <img src="${img(thumbOf(id))}" alt="">
-      <p class="ad-new"><b>NEW!</b> 따끈따끈한 신작 등장</p>
+      <p class="ad-blink">${esc(a.blink)}</p>
+      <img src="${img(thumbOf(a.id))}" alt="">
+      <p class="ad-new"><b>${esc(a.tag)}</b> ${esc(a.sub)}</p>
       <p class="ad-t">${esc(p.title)}</p>
-      <button type="button" class="ad-go">★ 보러 가기 ★</button>
+      ${a.href ? `<a class="ad-go" href="${a.href}" target="_blank" rel="noopener">${esc(a.go)}</a>` : `<button type="button" class="ad-go">${esc(a.go)}</button>`}
     </div>`;
   $('#desk').append(el);
   const close = () => { el.classList.add('bye'); setTimeout(() => el.remove(), 250); };
+  const open = () => { close(); openWin(`p:${a.id}`); };
   $('.ad-x', el).addEventListener('click', close);
-  $('.ad-go', el).addEventListener('click', () => { close(); openWin(`p:${id}`); });
-  $('img', el).addEventListener('click', () => { close(); openWin(`p:${id}`); });
+  $('img', el).addEventListener('click', open);
+  if (!a.href) $('.ad-go', el).addEventListener('click', open);
+  if (ADS[n + 1]) setTimeout(() => showAd(n + 1), 2500);
 }
 
 function build() {
@@ -660,7 +666,7 @@ function build() {
   }).join(''));
 
   // 2000년대 광고 팝업 (한 번 닫으면 그 방문 동안은 다시 안 뜸)
-  setTimeout(showAd, 4500);
+  setTimeout(() => showAd(0), 4500);
 
   $('#start').innerHTML = `
     <b>${esc(SITE.name)}</b>
