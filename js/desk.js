@@ -70,6 +70,7 @@ const mailSVG = () => `<svg viewBox="0 0 64 56" aria-hidden="true">
   <path d="M5 12l27 20 27-20" fill="#e9ecf2" stroke="#8a8f9c" stroke-width="1.4" stroke-linejoin="round"/>
   <circle cx="50" cy="40" r="9" fill="#3aa13a" stroke="#1f6b1f"/><path d="M45.5 40h9M50 35.5v9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 const ICON = {
+  msg: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1.5" fill="#fff8d8" stroke="#6b5310" stroke-width="1.2"/><path d="M2.6 5.8 12 13l9.4-7.2" fill="none" stroke="#b8860b" stroke-width="1.4"/></svg>',
   menu: '<svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
   search: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
   mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -619,8 +620,9 @@ const ADS = [
   { id: 'diinye', head: '★ 축하합니다!! ★', blink: '♥ 최우수상 수상작 ♥', tag: 'NEW!', sub: '따끈따끈한 신작 등장', go: '★ 보러 가기 ★' },
   { id: 'psyche', head: '♬ 무료 폰트 배포중 ♬', blink: '★ 쾨니히 폰트 ★', tag: 'FREE!', sub: '필기체 · 인쇄체 2종', go: '▼ 폰트 다운받기 ▼', href: 'https://ixoxiartison.wixsite.com/koenig-typeface-kr', theme: 'blue' },
 ];
-function showAd(n = 0) {
+function showAd(n = 0, opts = {}) {
   const a = ADS[n], p = a && PROJECTS[a.id]; if (!p) return;
+  const old = document.querySelector(`.ad-pop.ad-${n}`); if (old) old.parentNode.removeChild(old);
   const el = document.createElement('section');
   el.className = `ad-pop ad-${n}${a.theme ? ` ad-${a.theme}` : ''}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', a.head);
   el.innerHTML = `
@@ -638,7 +640,7 @@ function showAd(n = 0) {
   $('.ad-x', el).addEventListener('click', close);
   $('img', el).addEventListener('click', open);
   if (!a.href) $('.ad-go', el).addEventListener('click', open);
-  if (ADS[n + 1]) setTimeout(() => showAd(n + 1), 2500);
+  if (ADS[n + 1] && !opts.all) setTimeout(() => showAd(n + 1, opts), 2500);
 }
 
 function build() {
@@ -682,6 +684,7 @@ function build() {
     <div class="tasks" id="tasks"></div>
     <span class="tb-right">
       <span class="tb tb-wifi" aria-hidden="true">${ICON.wifi}</span>
+      <button class="tb tb-msg" type="button" aria-label="알림 팝업 다시 보기" title="새 메시지 2개">${ICON.msg}<i class="msg-n">2</i></button>
       <button class="tb tb-sound" type="button" aria-label="배경음악 재생" aria-pressed="false">${ICON.sound}</button>
       <span class="tb tb-bat" aria-hidden="true">${ICON.battery}</span>
       <time class="tb-clock"><b></b><span></span></time>
@@ -707,6 +710,8 @@ function build() {
   bindClock();
   bindSearch();
   bindMusic();
+  // 작업 표시줄 메시지 아이콘: 누르면 팝업 둘 다 다시 뜸
+  $('.tb-msg').addEventListener('click', () => { ADS.forEach((_, i) => setTimeout(() => showAd(i, { all: true }), i * 250)); $('.tb-msg').classList.add('read'); });
 
   // 주소 끝 #about, #p/dah 처럼 오면 그 창을 열어 둠
   const h = decodeURIComponent(location.hash.slice(1)).replace('/', ':');
