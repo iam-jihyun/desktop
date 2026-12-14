@@ -62,10 +62,12 @@ function start() {
   head.add(ball(0.55, M.black, 1.05, 0.95, 0.9));
   const blaze = ball(0.3, M.white, 0.6, 1.1, 0.7); blaze.position.set(0.32, 0.1, 0); head.add(blaze);
   const snout = ball(0.36, M.pink, 0.85, 0.7, 1.0); snout.position.set(0.5, -0.22, 0); head.add(snout);
-  const pupils = [];
+  const pupils = [], eyes = [], cheeks = [];
   [-1, 1].forEach(s => {
     const n = ball(0.05, M.black); n.position.set(0.78, -0.2, s * 0.12); head.add(n);
-    const eye = ball(0.12, M.eye); eye.position.set(0.32, 0.18, s * 0.33); head.add(eye);
+    const eye = ball(0.12, M.eye); eye.position.set(0.32, 0.18, s * 0.33); head.add(eye); eyes.push(eye);
+    // 쓰다듬으면 볼이 발그레
+    const ck = ball(0.1, shiny(0xff7f9e, { emissive: 0x6a1020 }), 0.5, 0.6, 0.9); ck.position.set(0.38, -0.04, s * 0.4); ck.visible = false; head.add(ck); cheeks.push(ck);
     const pu = ball(0.065, M.pupil); pu.position.set(0.41, 0.19, s * 0.36); head.add(pu); pupils.push(pu);
     const ear = ball(0.2, M.black, 0.5, 0.35, 1.2); ear.position.set(-0.05, 0.2, s * 0.6); ear.rotation.x = s * 0.4; head.add(ear);
     const inner = ball(0.13, M.pink, 0.3, 0.25, 1.0); inner.position.set(0.02, 0.2, s * 0.62); inner.rotation.x = s * 0.4; head.add(inner);
@@ -144,6 +146,36 @@ function start() {
     return sp;
   })();
 
+  // 쓰다듬을 때 몽글몽글 올라가는 하트
+  const heartTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    g.beginPath(); g.moveTo(64, 112);
+    g.bezierCurveTo(10, 76, 6, 40, 30, 26); g.bezierCurveTo(48, 16, 60, 28, 64, 40);
+    g.bezierCurveTo(68, 28, 80, 16, 98, 26); g.bezierCurveTo(122, 40, 118, 76, 64, 112); g.closePath();
+    g.lineWidth = 10; g.strokeStyle = '#fff'; g.stroke();
+    g.fillStyle = '#ff4f8b'; g.fill();
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(40, 42, 9, 6, -0.6, 0, Math.PI * 2); g.fill();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const hearts = [];
+  function spawnHeart(p) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, depthTest: false, transparent: true }));
+    sp.renderOrder = 6; sp.position.set(p.x + (Math.random() - 0.5) * 0.7, p.y + 0.5, p.z + 0.4);
+    sp.userData = { life: 0, dx: (Math.random() - 0.5) * 0.5, k: 0.35 + Math.random() * 0.25, ph: Math.random() * 6 };
+    scene.add(sp); hearts.push(sp);
+  }
+  function heartTick(dt) {
+    for (let i = hearts.length - 1; i >= 0; i--) {
+      const h = hearts[i], u = h.userData; u.life += dt;
+      if (u.life > 1.4) { scene.remove(h); h.material.dispose(); hearts.splice(i, 1); continue; }
+      h.position.y += dt * 1.1; h.position.x += (u.dx + Math.sin(u.life * 6 + u.ph) * 0.4) * dt;
+      const pop = Math.min(1, u.life / 0.18);
+      h.scale.setScalar(u.k * (0.4 + 0.6 * pop) * (1 + 0.1 * Math.sin(u.life * 12)));
+      h.material.opacity = u.life > 0.9 ? 1 - (u.life - 0.9) / 0.5 : 1;
+    }
+  }
+
   /* ---------- 화면 크기에 맞추기 ---------- */
   let GROUND = -3, HOVER = 2.5, TOP = 6, RIGHT = 4, ROAM = 4;
   const resize = () => {
@@ -198,12 +230,24 @@ function start() {
   };
   const hitCow = () => cow.visible && st.mode !== 'abduct' && ray.intersectObject(cow, true).length > 0;
   let drag = null;
+  // 쓰담쓰담: 젖소 위에서 손을 왔다 갔다 문지르면 기분 좋아함
+  const pet = { amt: 0, until: 0, x: 0, y: 0, heartIn: 0 };
+  const rub = (d, now) => {
+    pet.amt = Math.min(500, pet.amt + d);
+    if (pet.amt > 200) { pet.until = now + 0.9; st.ufoIn = Math.max(st.ufoIn, 3); }
+  };
   desk.addEventListener('pointermove', e => {
-    setNdc(e); st.moveAt = performance.now() / 1000;
+    setNdc(e); const now = performance.now() / 1000; st.moveAt = now;
+    const md = Math.hypot(e.clientX - pet.x, e.clientY - pet.y); pet.x = e.clientX; pet.y = e.clientY;
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
       if (Math.abs(dx) + Math.abs(dy) > 0) drag.moved = true;
       drag.vx = dx; drag.vy = dy;
+      // 누른 채로 제자리에서 문지르면 = 쓰담 (멀리 끌면 늘어나기)
+      drag.path += Math.hypot(dx, dy);
+      const net = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy);
+      if (!drag.far && net > 90) drag.far = true;
+      if (!drag.far && drag.path > 160) { drag.petting = true; rub(Math.hypot(dx, dy), now); goo.tx = goo.ty = 0; return; }
       // 잡은 곳에서 손가락까지 = 늘어나는 길이 (젖소 크기 기준)
       const hit = planeAt(cow.position.z);
       goo.tx = (hit.x - drag.gx) / COW_S; goo.ty = (hit.y - drag.gy) / COW_S;
@@ -214,7 +258,7 @@ function start() {
     if (blocked(e)) { desk.classList.remove('cow-hover'); return; }
     const over = hitCow();
     desk.classList.toggle('cow-hover', over);
-    if (over && st.mode !== 'drag') look(2);
+    if (over && st.mode !== 'drag') { look(2); if (md < 120) rub(md, now); }
   });
   desk.addEventListener('pointerdown', e => {
     if (blocked(e) || e.button) return;
@@ -223,7 +267,8 @@ function start() {
     // 젖을 누르면 우유가 쭉!
     if (cow.visible && ray.intersectObjects([udderHit, udder, ...teats], false).length) { squirt(); look(2); e.preventDefault(); return; }
     const g = planeAt(cow.position.z);
-    drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, gx: g.x, gy: g.y, vx: 0, vy: 0 };
+    drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, path: 0, id: e.pointerId, moved: false, gx: g.x, gy: g.y, vx: 0, vy: 0 };
+    pet.x = e.clientX; pet.y = e.clientY;
     st.mode = 'drag'; st.vx = st.vy = 0;
     desk.classList.add('cow-drag');
     try { desk.setPointerCapture(e.pointerId); } catch (_) {}
@@ -234,8 +279,11 @@ function start() {
     // 놓으면 고무줄처럼 띠요옹 (휙 던지면 살짝 돌기도 함)
     goo.tx = goo.ty = 0;
     // 늘어난 만큼 튕기면서 빙글 돌아감 (늘리기 + 돌리기 둘 다)
-    st.vx = clamp(goo.x * 0.05 + drag.vx * 0.004, -0.25, 0.25);
-    st.vy = clamp(-goo.y * 0.03, -0.12, 0.12);
+    if (drag.petting && !drag.far) st.vx = st.vy = 0;
+    else {
+      st.vx = clamp(goo.x * 0.05 + drag.vx * 0.004, -0.25, 0.25);
+      st.vy = clamp(-goo.y * 0.03, -0.12, 0.12);
+    }
     drag = null; desk.classList.remove('cow-drag');
     look(2.5);
   };
@@ -435,6 +483,25 @@ function start() {
       if (t >= AB) { st.mode = 'look'; st.lookUntil = w + 2; st.ufoIn = 22 + Math.random() * 14; st.landX = undefined; }
     }
 
+    // 쓰담쓰담 중: 눈 꼬옥 감고 볼 빨개지고 고개 갸웃, 꼬리 살랑, 하트 뿅뿅
+    pet.amt = Math.max(0, pet.amt - dt * 260);
+    const petting = w < pet.until && st.mode !== 'abduct' && cow.visible;
+    let headRoll = 0, tailWag = Math.sin(w * 2.2) * 0.3;
+    eyes.forEach(e => e.scale.setScalar(1));
+    cheeks.forEach(c => { c.visible = petting; });
+    if (petting) {
+      if (st.mode === 'walk' || st.mode === 'graze') look(1.5);
+      else if (st.mode === 'look') st.lookUntil = Math.max(st.lookUntil, w + 1.5);
+      headRoll = Math.sin(w * 3) * 0.25;
+      headPitch = 0.12 + Math.sin(w * 3) * 0.06;
+      bob = Math.max(bob, Math.abs(Math.sin(w * 6)) * 0.04);
+      tailWag = Math.sin(w * 16) * 0.7;
+      eyes.forEach(e => e.scale.set(1, 0.16, 1.05));
+      pupils.forEach(p => p.scale.set(1.3, 0.22, 1.3));
+      pet.heartIn -= dt;
+      if (pet.heartIn <= 0) { head.getWorldPosition(headWorld); spawnHeart(headWorld); pet.heartIn = 0.22 + Math.random() * 0.12; }
+    }
+
     // 늘어남: 잡고 있으면 손 쪽으로 따라가고, 놓으면 스프링처럼 출렁이며 돌아옴
     {
       const k = drag ? 60 : 90, c = drag ? 14 : 5;
@@ -453,12 +520,13 @@ function start() {
     cowBody.rotation.set(0, st.yaw, 0);
     head.rotation.y += (headYaw - head.rotation.y) * Math.min(1, dt * 8);
     head.rotation.z += (headPitch - head.rotation.z) * Math.min(1, dt * 8);
-    tail.rotation.set(Math.sin(w * 2.2) * 0.3, 0, -0.2);
+    head.rotation.x += (headRoll - head.rotation.x) * Math.min(1, dt * 8);
+    tail.rotation.set(tailWag, 0, -0.2);
     legs.forEach((l, i) => l.rotation.set(0, 0, (i === 0 || i === 3 ? 1 : -1) * legSwing));
     shadow.position.set(st.x, GROUND + 0.02, st.z);
     shadow.scale.set(1.3 * shadowK, 1, 0.7 * shadowK);
 
-    milkTick(dt);
+    milkTick(dt); heartTick(dt);
     renderer.render(scene, camera);
     requestAnimationFrame(loop);
   };
