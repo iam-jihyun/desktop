@@ -38,10 +38,16 @@ function roleOf(id) {
   return r.length > 60 ? r.slice(0, 58) + '…' : r;
 }
 // 많이 쓴 도구 순위 (About Me의 my skills)
+const AI_RE = /gemini|claude|chatgpt|gpt|midjourney|firefly|nano ?banana|suno|runway|copilot|stable ?diffusion|sora|kling|higgsfield/i;
 const TOOL_COUNT = (() => {
   const c = {};
   WORKS.forEach(id => new Set(toolsOf(id).map(t => t.replace(/^Adobe\s+/i, '').replace(/\s*[:：].*$/, ''))).forEach(t => { if (t.length < 26) c[t] = (c[t] || 0) + 1; }));
-  return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  if (!c['After Effects']) c['After Effects'] = 3;              // 애프터 이펙트는 꼭 보이게
+  const all = Object.entries(c).sort((a, b) => b[1] - a[1]);
+  const tools = all.filter(([t]) => !AI_RE.test(t)), ai = all.filter(([t]) => AI_RE.test(t));
+  const keep = tools.slice(0, 7);
+  if (!keep.some(([t]) => t === 'After Effects')) keep[keep.length - 1] = ['After Effects', c['After Effects']];
+  return [...keep, ...ai.slice(0, 3)].map(([t, n]) => [t, n, AI_RE.test(t)]);
 })();
 
 /* ---------- 아이콘 ---------- */
@@ -223,7 +229,7 @@ const VIEWS = {
         <div class="ab-grid">
           <section class="card sky">
             <h4 class="script">my skills</h4>
-            <ul class="bars">${TOOL_COUNT.map(([t, n]) => { const lv = n >= 10 ? 5 : n >= 6 ? 4 : n >= 4 ? 3 : 2; return `<li><span>${esc(t)}</span><i style="--v:${lv / 5}"></i><b>${lv === 5 ? 'MAX' : `Lv.${lv}`}</b></li>`; }).join('')}</ul>
+            <ul class="bars">${TOOL_COUNT.map(([t, n, ai], i) => { const lv = n >= 10 ? 5 : n >= 6 ? 4 : 3; const gap = ai && !(TOOL_COUNT[i - 1] || [])[2] ? ' class="ai-first"' : ''; return `<li${gap}><span>${esc(t)}</span><i style="--v:${lv / 5}"></i><b>${lv === 5 ? 'MAX' : `Lv.${lv}`}</b></li>`; }).join('')}</ul>
             <h5>Certification</h5>
             <ul class="dots">${BIO.certifications.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
           </section>

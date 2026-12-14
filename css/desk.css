@@ -849,3 +849,37 @@ a.tb:hover, button.tb:hover, .tb[aria-expanded="true"] { background: rgba(255,25
 @keyframes meA { 0%, 49.9% { visibility: visible; } 50%, 100% { visibility: hidden; } }
 @keyframes meB { 0%, 49.9% { visibility: hidden; } 50%, 100% { visibility: visible; } }
 @media (prefers-reduced-motion: reduce) { .win .ab-me .me-mv { animation: none; } }
+
+/* my skills: 툴 아래 AI 구분 */
+.win .bars li.ai-first { margin-top: 14px; position: relative; }
+.win .bars li.ai-first::before { content: 'AI'; position: absolute; left: 0; top: -15px; font: 700 10px/1 var(--xp); color: #0b3fc4; letter-spacing: .1em; }
+
+/* ---------- 바탕화면 제목: 또잉~ 또잉~ 촤라랑 ---------- */
+.desk-title { animation: none; opacity: 1; }
+.desk-title .bw { display: block; }
+.desk-title .bw1, .desk-title .bw2 { transform-origin: 50% 90%; animation: boing 1s cubic-bezier(.3,.6,.3,1) both; }
+.desk-title .bw1 { animation-delay: .3s; }
+.desk-title .bw2 { animation-delay: 1s; }
+.desk-title .bw3 { animation: sparkIn .9s steps(9) 1.9s both; }
+@keyframes boing {
+  0%   { opacity: 0; transform: translateY(-80px) scale(.3, 1.6); }
+  30%  { opacity: 1; transform: translateY(0) scale(1.35, .6); }
+  45%  { transform: translateY(-22px) scale(.85, 1.2); }
+  60%  { transform: translateY(0) scale(1.12, .88); }
+  75%  { transform: translateY(-6px) scale(.96, 1.05); }
+  88%  { transform: translateY(0) scale(1.02, .98); }
+  100% { opacity: 1; transform: none; }
+}
+/* 2026: 왼→오 촤라랑 나타나고, 반짝 빛이 계속 지나감 + 별 반짝 */
+.desk-title .t3 {
+  background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.95) 50%, transparent 58%) no-repeat, linear-gradient(#fff8c4, #ffd23a 40%, #b77806 52%, #ffe27a 75%, #a66a00);
+  background-size: 300% 100%, 100% 100%; background-position: 150% 0, 0 0;
+  -webkit-background-clip: text; background-clip: text;
+  animation: shine 2.6s ease-in-out 2.8s infinite;
+}
+@keyframes sparkIn { from { clip-path: inset(0 100% 0 0); filter: brightness(3); } to { clip-path: inset(0 0 0 0); filter: brightness(1); } }
+@keyframes shine { 0% { background-position: 150% 0, 0 0; } 60%, 100% { background-position: -50% 0, 0 0; } }
+.desk-title .t3::after { content: '✦ ✧ ✦'; position: absolute; right: -.2em; top: -.35em; font-size: .38em; letter-spacing: .5em; color: #fff;
+  -webkit-text-fill-color: #fff; text-shadow: 0 0 6px #fff, 0 0 12px #ffe27a; font-style: normal; animation: twinkleT 1.2s ease-in-out 2.8s infinite both; }
+@keyframes twinkleT { 0%, 100% { opacity: 0; transform: scale(.6) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(20deg); } }
+@media (prefers-reduced-motion: reduce) { .desk-title .bw, .desk-title .t3, .desk-title .t3::after { animation: none; } }
