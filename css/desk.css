@@ -985,3 +985,10 @@ a.tb:hover, button.tb:hover, .tb[aria-expanded="true"] { background: rgba(255,25
 .tb-msg { position: relative; background: none; border: 0; padding: 0; cursor: pointer; }
 .tb-msg .msg-n { position: absolute; right: -6px; top: -5px; min-width: 13px; height: 13px; border-radius: 7px; background: #e8261c; color: #fff; font: 700 9px/13px var(--xp); font-style: normal; text-align: center; border: 1px solid #fff; animation: blinky 1s steps(1) infinite; }
 .tb-msg.read .msg-n { display: none; }
+
+/* 네트워크 아이콘 = 팝업 다시 보기 버튼 (폰에서도 보이게) */
+.tb-right .tb-msg { display: grid; }
+.tb-msg:hover { background: rgba(255,255,255,.18); }
+/* 쾨니히 팝업 조금 아래로 (젖소 덜 가리게) */
+.ad-pop.ad-1 { bottom: calc(var(--bar) + 44px); }
+@media (max-width: 700px) { .ad-pop.ad-1 { bottom: calc(var(--bar) + 70px); } }

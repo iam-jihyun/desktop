@@ -683,8 +683,7 @@ function build() {
     <a class="tb tb-pin" href="${SITE.instagram}" target="_blank" rel="noopener" aria-label="인스타그램">${ICON.globe}</a>
     <div class="tasks" id="tasks"></div>
     <span class="tb-right">
-      <span class="tb tb-wifi" aria-hidden="true">${ICON.wifi}</span>
-      <button class="tb tb-msg" type="button" aria-label="알림 팝업 다시 보기" title="새 메시지 2개">${ICON.msg}<i class="msg-n">2</i></button>
+      <button class="tb tb-wifi tb-msg" type="button" aria-label="알림 팝업 다시 보기" title="새 메시지 2개">${ICON.wifi}<i class="msg-n">2</i></button>
       <button class="tb tb-sound" type="button" aria-label="배경음악 재생" aria-pressed="false">${ICON.sound}</button>
       <span class="tb tb-bat" aria-hidden="true">${ICON.battery}</span>
       <time class="tb-clock"><b></b><span></span></time>
